@@ -35,6 +35,17 @@ jobs:
           Path("/tmp/becario-office.mjs").write_text(js, encoding="utf-8")
           PY
           node --check /tmp/becario-office.mjs
+      - name: Validate SOCIAL HQ JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("social-hq/index.html").read_text(encoding="utf-8")
+          if html.count("<script>") != 1:
+              raise SystemExit("Expected exactly one SOCIAL HQ script block")
+          js = html.split("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/social-hq.mjs").write_text(js, encoding="utf-8")
+          PY
+          node --check /tmp/social-hq.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
