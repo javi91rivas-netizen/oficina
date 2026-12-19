@@ -14,7 +14,7 @@
 <div class="shell">
 <header class="top">
  <div class="brand"><div class="logo">BM</div><div><div class="eyebrow">BECARIO MEDIA · OPERATIONS</div><h1>SOCIAL HQ</h1></div></div>
- <div class="topactions"><a class="btn" href="../" style="text-decoration:none">← Oficina HQ</a><button class="btn" id="exportBtn">Exportar datos</button><button class="btn primary" id="newBtn">＋ Nuevo contenido</button></div>
+ <div class="topactions"><a class="btn" href="../" style="text-decoration:none">← Oficina HQ</a><button class="btn" id="exportBtn">Exportar datos</button><button class="btn" id="importBtn">Importar copia</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn primary" id="newBtn">＋ Nuevo contenido</button></div>
 </header>
 <div class="banner"><b>Modo seguro · Integraciones pendientes.</b> Esta primera versión guarda borradores y planificación en este navegador. No está conectada todavía a Google Drive ni a las APIs sociales. No publica, no envía contenido y no muestra métricas inventadas. Toda publicación requerirá aprobación del CEO.</div>
 <div class="layout">
@@ -86,6 +86,17 @@ document.getElementById('contentForm').addEventListener('submit',e=>{e.preventDe
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){const x=items.find(i=>i.id===b.dataset.id);if(!x)return;const a=b.dataset.action;if(a==='edit'){openModal(x);return}if(a==='submit')x.status='approval';if(a==='approve')x.status='approved';if(a==='reject')x.status='rejected';if(a==='schedule'){if(!x.date){alert('Añade una fecha prevista antes de programar.');return}x.status='scheduled'}if(a==='fail'){if(!confirm('¿Registrar que este intento falló? No se realizará ninguna llamada externa.'))return;x.status='failed';x.lastError='Marcado manualmente para revisión';}if(a==='retry'){if(!confirm('¿Devolver a programado? Esto no publica ni ejecuta un reintento externo.'))return;x.status='scheduled';x.lastError=null;}if(a==='verify'){if(!confirm('Confirma que ya has publicado este contenido directamente en la red social. Esto solo registra la confirmación; no publica nada.'))return;x.status='published'}if(a==='delete'){if(!confirm('¿Eliminar este registro?'))return;items=items.filter(i=>i.id!==x.id);save();return}x.updated=new Date().toISOString();save()}const g=e.target.closest('[data-goto]');if(g)view(g.dataset.goto)});
 document.querySelectorAll('.nav button[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.getElementById('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),items},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='becario-social-hq-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const result=window.SocialHQ.mergeBackup(items,await file.text());
+  if(!result.imported){alert('No se han importado registros. Elementos omitidos: '+result.skipped);return}
+  if(!confirm('Se añadirán '+result.imported+' registros nuevos y se omitirán '+result.skipped+' inválidos o duplicados. ¿Continuar?'))return;
+  items=result.items;save();alert('Importación completada: '+result.imported+' añadidos, '+result.skipped+' omitidos.');
+ }catch(err){alert('No se pudo importar la copia: '+err.message)}
+ finally{e.target.value=''}
+});
 render();
 </script>
 </body></html>
