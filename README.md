@@ -1,6 +1,6 @@
-# BECARIO MEDIA HQ — Oficina virtual 3D
+# BECARIO MEDIA HQ — Salas de reunión de proyectos
 
-Versión web de la oficina 3D de Becario Media. Se ejecuta en el navegador; no requiere instalar Python, Node.js ni ejecutar comandos en el ordenador.
+Oficina web 3D alojada en GitHub Pages. No requiere instalar Python, Node.js ni ejecutar comandos en el ordenador.
 
 ## Abrir la oficina
 
@@ -13,6 +13,20 @@ Three.js se carga desde jsDelivr; el navegador necesita conexión a internet.
 
 GitHub Actions publica automáticamente cada cambio en `main` mediante el workflow `.github/workflows/deploy.yml`. El repositorio y la web son públicos.
 
+## Regla de salas
+
+La oficina solo crea salas de reunión para proyectos que tengan un workflow activo en n8n. No crea salas para equipos hipotéticos, workflows desactivados ni tareas programadas pausadas.
+
+**Única sala activa detectada actualmente:**
+
+| Sala | Proyecto / workflow | Participantes visuales |
+|---|---|---|
+| X Content & Revenue Desk | El Becario de IA — X Content & Revenue Desk | Nora (edición IA), Leo (investigación IA) y Kai (automatización) |
+
+La prospección web LATAM está pausada y no tiene sala. Reel Factory, el radar RSS de IA y la transferencia de audio están inactivos y tampoco tienen sala. Cuando un proyecto vuelva a estar activo, se podrá añadir automáticamente una sala asociada a ese workflow.
+
+Los tres participantes visuales representan el equipo del proyecto, no tres agentes autónomos ya creados en n8n. Los estados y tareas se actualizan desde ejecuciones reales.
+
 ## Estado real desde n8n
 
 La oficina consulta automáticamente este endpoint GET cada 15 segundos:
@@ -21,32 +35,15 @@ La oficina consulta automáticamente este endpoint GET cada 15 segundos:
 
 El endpoint está alojado en n8n y utiliza la credencial de n8n de forma interna. Devuelve únicamente:
 
-- Identificadores de los puestos de la oficina y su estado (`working`, `meeting` o `idle`).
-- Una descripción breve del último estado de cada workflow conectado.
-- Los últimos eventos de ejecución: nombre del workflow, estado, modo y hora.
+- Identificadores de los participantes del proyecto activo y su estado (`working`, `meeting` o `idle`).
+- Una descripción breve del último estado del workflow.
+- Los últimos eventos de ejecución del proyecto activo: estado, modo y hora.
 - Un recuento de workflows activos, ejecuciones en curso, esperas y errores.
 
 No devuelve el contenido de los briefs, los datos completos de las ejecuciones ni credenciales.
 
-### Mapeo actual
+La sala es un espacio visual de reunión. No crea citas de calendario, no convoca a personas y no inicia reuniones externas.
 
-| Departamento / puestos | Workflow de n8n | Situación observada |
-|---|---|---|
-| Editora IA, Investigación IA y Automatización | El Becario de IA — X Content & Revenue Desk | Activo; ejecución programada diaria a las 08:30 (Europe/Madrid). |
-| Producción audiovisual y Control de calidad | El Becario de IA — Reel Factory (HeyGen + Shotstack) | Inactivo; flujo manual con aprobaciones. |
-| Analista | El Becario de IA — Radar de Noticias IA (RSS) | Inactivo. |
-| Voz y sonido | Muse Video 2 - Transferir audio a Drive | Inactivo. |
-| Business Development y Prospección | Tarea de ChatGPT «Prospección web LATAM» | Pausada tras un rebote y falta de verificación del remitente; última ejecución investigó Natural Artesanías (Colombia), sin envío. |
-| Resto de puestos | Sin workflow asociado | Se muestran disponibles, sin simular trabajo. |
-
-**Importante:** los 18 personajes son puestos visuales de la oficina, no 18 agentes autónomos ya creados en n8n. En la instancia conectada no hay objetos Agent guardados; el panel refleja los workflows y ejecuciones reales que sí existen. Para que otros departamentos realicen trabajo real hay que construir, probar y activar sus workflows específicos.
-
-La oficina no publica contenidos ni envía correos desde el navegador. La tarea externa «Prospección web LATAM» permanece pausada por una incidencia de entrega e identidad remitente; su estado se refleja para Sara y Adrián, pero no se ejecuta desde la oficina. El botón de reunión permanece desactivado porque no hay un calendario conectado.
-
-### Privacidad y seguridad
+## Privacidad y seguridad
 
 La web y el endpoint de estado son públicos. El endpoint no exige credenciales y solo expone metadatos de estado y ejecución; la regla CORS limita los navegadores a la web de GitHub Pages, pero CORS no es un mecanismo de autenticación. No añadas tokens, briefs privados, datos de clientes ni secretos al HTML o a la respuesta pública.
-
-## Nota sobre el modelo 3D
-
-La versión fuente colocaba dos agentes del departamento Consejo en un identificador de sala que no existía en la lista de departamentos 3D. Esta versión asigna esos agentes al atrio central para evitar que la inicialización de Three.js falle.
