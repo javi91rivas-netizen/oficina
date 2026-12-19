@@ -26,16 +26,16 @@
 <body>
 <canvas id="scene"></canvas>
 <div class="topbar">
-  <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">AI-POWERED MEDIA COMPANY · VIRTUAL CAMPUS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">CONECTANDO CON N8N</span></div></div>
-  <div class="metrics"><div class="metric"><b id="agentsNum">18</b><span>Agentes visibles</span></div><div class="metric"><b id="workingNum">0</b><span>En actividad</span></div><div class="metric"><b id="meetNum">0</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">10</b><span>Marcas</span></div></div>
+  <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">SALAS DE REUNIÓN · PROYECTOS ACTIVOS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">CONECTANDO CON N8N</span></div></div>
+  <div class="metrics"><div class="metric"><b id="agentsNum">3</b><span>Participantes</span></div><div class="metric"><b id="workingNum">0</b><span>En actividad</span></div><div class="metric"><b id="meetNum">0</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">1</b><span>Proyecto activo</span></div></div>
 </div>
-<div class="hint">ARRASTRA PARA GIRAR · RUEDA PARA ZOOM · HAZ CLIC EN UN AGENTE O UNA SALA</div>
-<nav class="side"><div class="sidehead">DEPARTAMENTOS</div><button class="roombtn active" data-room="all"><span class="roomico">⌂</span><span>Vista general<small>Todo el campus</small></span></button><button class="roombtn" data-room="ia"><span class="roomico">✦</span><span>Becario de IA<small>Research & AI lab</small></span></button><button class="roombtn" data-room="gold"><span class="roomico">◆</span><span>Becario Gold<small>Commodities desk</small></span></button><button class="roombtn" data-room="football"><span class="roomico">⚽</span><span>Becario Fútbol<small>Sports newsroom</small></span></button><button class="roombtn" data-room="finance"><span class="roomico">＄</span><span>Becario Finance<small>Markets desk</small></span></button><button class="roombtn" data-room="studio"><span class="roomico">▣</span><span>Media Studio<small>Video & production</small></span></button><button class="roombtn" data-room="business"><span class="roomico">↗</span><span>Negocios<small>Growth & sales</small></span></button><button class="roombtn" data-room="ops"><span class="roomico">⌘</span><span>Operaciones<small>Automation & QA</small></span></button><button class="roombtn" data-room="motor"><span class="roomico">◈</span><span>Motor & Gaming<small>Culture desk</small></span></button><button class="roombtn" data-room="board"><span class="roomico">▤</span><span>Consejo<small>CEO & meetings</small></span></button></nav>
+<div class="hint">ARRASTRA PARA GIRAR · RUEDA PARA ZOOM · HAZ CLIC EN UN PARTICIPANTE</div>
+<nav class="side"><div class="sidehead">PROYECTOS ACTIVOS</div><button class="roombtn active" data-room="all"><span class="roomico">⌂</span><span>Vista general<small>Salas activas</small></span></button><button class="roombtn" data-room="x-content"><span class="roomico">✦</span><span>X Content & Revenue<small>Sala de reuniones</small></span></button></nav>
 <div class="controls"><button class="ctl" id="homeBtn">⌂ Vista inicial</button><button class="ctl" id="pauseBtn">Ⅱ Pausar</button><button class="ctl" id="meetingBtn" disabled title="No hay un calendario conectado">＋ Reunión (sin conectar)</button><button class="ctl" id="connectBtn">⛓ Conectar n8n</button></div>
 <div class="bottom"><div class="bottomhead"><strong>ACTIVIDAD DE LA OFICINA</strong><span id="activityStatus">CONECTANDO CON N8N…</span></div><div id="events"><div class="event"><span class="eventtime">—</span><span class="eventmsg">Esperando el primer estado real de n8n…</span><span class="eventtag">conectando</span></div></div></div>
 <div class="agentcard" id="agentcard"><div class="agenttop"><div class="avatar" id="agentEmoji">🧑‍💻</div><div><div class="agentname" id="agentName">Agente</div><div class="agentrole" id="agentRole">Departamento</div></div><button class="close" id="closeCard">×</button></div><div class="agentstate" id="agentState">TRABAJANDO</div><div class="agenttask" id="agentTask">Preparando el siguiente contenido.</div></div>
-<div class="legend">🟢 Trabajando &nbsp; 🟡 Reunión &nbsp; ⚪ Disponible</div>
-<div class="footnote">Estados y eventos consultados en directo desde n8n. Los departamentos sin workflows conectados aparecen disponibles; las reuniones y publicaciones no se ejecutan desde esta vista.</div>
+<div class="legend">🟢 Ejecución activa &nbsp; ⚪ En espera</div>
+<div class="footnote">Solo se muestran salas para proyectos con workflows activos en n8n. Esta vista no convoca reuniones ni publica contenido.</div>
 <div class="modalwrap" id="modalwrap"><div class="modal"><h2>Conectar actividad real de n8n</h2><p>Configura un endpoint de lectura (GET) que devuelva el estado de los agentes. La oficina consultará ese endpoint periódicamente. No introduzcas aquí claves privadas ni tokens de API: usa autenticación protegida en n8n o un proxy seguro.</p><label for="endpoint">URL del webhook / endpoint de estado</label><input id="endpoint" placeholder="https://tu-n8n/webhook/becario-hq-status"/><label for="interval">Frecuencia de actualización (segundos)</label><input id="interval" type="number" min="5" max="300" value="15"/><p>Formato esperado: <code>{"agents":[{"id":"ia-editor","state":"working","task":"Preparando briefing"}],"events":[{"time":"09:15","agentId":"ia-editor","message":"Briefing generado","status":"success"}]}</code></p><div class="row"><button id="cancelConnect">Cancelar</button><button class="primary" id="saveConnect">Guardar y conectar</button><button id="disconnect">Desconectar</button></div><p id="connectMsg"></p></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -44,30 +44,21 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const canvas=document.getElementById('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1020);scene.fog=new THREE.Fog(0x0b1020,36,75);
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,150);camera.position.set(31,32,36);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=18;controls.maxDistance=62;
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,150);camera.position.set(18,18,22);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=11;controls.maxDistance=42;
 scene.add(new THREE.HemisphereLight(0xbdd7ff,0x263044,2.1));const sun=new THREE.DirectionalLight(0xfff0d7,3.2);sun.position.set(-14,28,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
 const mats={floor:new THREE.MeshStandardMaterial({color:0x26374d,roughness:.88}),wall:new THREE.MeshStandardMaterial({color:0x9db5c9,roughness:.36,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe9f2fb,roughness:.7}),dark:new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.8}),wood:new THREE.MeshStandardMaterial({color:0x9b6b46,roughness:.78}),glass:new THREE.MeshPhysicalMaterial({color:0x7dd3fc,transparent:true,opacity:.16,roughness:.15,metalness:.1}),green:new THREE.MeshStandardMaterial({color:0x2b8a64}),plant:new THREE.MeshStandardMaterial({color:0x26845d}),black:new THREE.MeshStandardMaterial({color:0x111827,roughness:.25}),screen:new THREE.MeshStandardMaterial({color:0x0b1c2b,emissive:0x0e7490,emissiveIntensity:.65}),gold:new THREE.MeshStandardMaterial({color:0xd6a83f,metalness:.65,roughness:.26}),blue:new THREE.MeshStandardMaterial({color:0x3b82f6}),purple:new THREE.MeshStandardMaterial({color:0x8b5cf6}),red:new THREE.MeshStandardMaterial({color:0xef4444})};
 const root=new THREE.Group();scene.add(root);
 const box=(parent,w,h,d,mat,x,y,z,cast=true,receive=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;parent.add(m);return m};
 const cyl=(parent,r1,r2,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
 const sphere=(parent,r,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
-// Floating campus base and grid
-box(root,33,.65,20,mats.dark,0,-.55,0);box(root,32,.16,19,mats.floor,0,-.12,0);
-const grid=new THREE.GridHelper(40,40,0x38516d,0x26374d);grid.position.y=-.19;root.add(grid);
-// soft border plinth
-box(root,32.8,.26,.18,mats.gold,0,-.25,-9.9,false);box(root,32.8,.26,.18,mats.gold,0,-.25,9.9,false);box(root,.18,.26,20,mats.gold,-16.4,-.25,0,false);box(root,.18,.26,20,mats.gold,16.4,-.25,0,false);
-// greenery around campus
-for(let i=0;i<10;i++){let x=-14.5+i*3.2;for(let z of [-9.1,9.1]){cyl(root,.42,.55,.18,mats.wood,x,0,z);cyl(root,.12,.17,.95,mats.wood,x,.52,z);sphere(root,.48,mats.plant,x,1.25,z)}}
+// One compact campus: meeting rooms exist only for projects whose workflows are active.
+box(root,18,.65,15,mats.dark,0,-.55,0);box(root,17.2,.16,14.2,mats.floor,0,-.12,0);
+const grid=new THREE.GridHelper(20,20,0x38516d,0x26374d);grid.position.y=-.19;root.add(grid);
+box(root,17.8,.26,.18,mats.gold,0,-.25,-7.2,false);box(root,17.8,.26,.18,mats.gold,0,-.25,7.2,false);box(root,.18,.26,14.4,mats.gold,-8.4,-.25,0,false);box(root,.18,.26,14.4,mats.gold,8.4,-.25,0,false);
+for(let i=0;i<6;i++){const x=-7.5+i*3;for(const z of [-6.5,6.5]){cyl(root,.42,.55,.18,mats.wood,x,0,z);cyl(root,.12,.17,.95,mats.wood,x,.52,z);sphere(root,.48,mats.plant,x,1.25,z)}}
 const roomDefs=[
-{id:'ia',name:'BECARIO DE IA',sub:'RESEARCH & AI LAB',x:-12.1,z:-5.15,color:0x22d3ee,emoji:'✦'},
-{id:'gold',name:'BECARIO GOLD',sub:'COMMODITIES DESK',x:-4.05,z:-5.15,color:0xfbbf24,emoji:'◆'},
-{id:'football',name:'BECARIO FÚTBOL',sub:'SPORTS NEWSROOM',x:4.05,z:-5.15,color:0x4ade80,emoji:'⚽'},
-{id:'finance',name:'BECARIO FINANCE',sub:'MARKETS & MONEY',x:12.1,z:-5.15,color:0x60a5fa,emoji:'＄'},
-{id:'studio',name:'MEDIA STUDIO',sub:'VIDEO · VOICE · EDIT',x:-12.1,z:5.15,color:0xa78bfa,emoji:'▣'},
-{id:'business',name:'BECARIO BUSINESS',sub:'GROWTH & SALES',x:-4.05,z:5.15,color:0xfb923c,emoji:'↗'},
-{id:'ops',name:'OPERATIONS HQ',sub:'AUTOMATION & QA',x:4.05,z:5.15,color:0x67e8f9,emoji:'⌘'},
-{id:'motor',name:'MOTOR & GAMING',sub:'CULTURE DESK',x:12.1,z:5.15,color:0xf472b6,emoji:'◈'}
+{id:'x-content',name:'X CONTENT & REVENUE DESK',sub:'SALA DE REUNIONES · PROYECTO ACTIVO',x:0,z:0,color:0x22d3ee,emoji:'✦'}
 ];
 const roomGroups={};const clickTargets=[];
 function textSprite(text,color='#eaf4ff',width=512){const c=document.createElement('canvas');c.width=width;c.height=100;const ctx=c.getContext('2d');ctx.clearRect(0,0,width,100);ctx.fillStyle='rgba(8,15,28,.76)';ctx.beginPath();ctx.roundRect(5,9,width-10,82,16);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=color;ctx.font='800 29px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,width/2,50);const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(4.5,.9,1);return sp}
@@ -86,39 +77,28 @@ box(g,1.2,.08,.08,accent,0,1.6,-3.39,false);box(g,.08,.8,.08,accent,-.56,1.95,-3
 const floorHit=new THREE.Mesh(new THREE.BoxGeometry(7.5,.15,7),new THREE.MeshBasicMaterial({transparent:true,opacity:0}));floorHit.position.y=.12;floorHit.userData.roomId=id;g.add(floorHit);clickTargets.push(floorHit);
 return g}
 roomDefs.forEach(r=>room(r.id,r.name,r.sub,r.x,r.z,r.color));
-// CEO central office / boardroom in the atrium
-const ceo=new THREE.Group();ceo.position.set(0,0,0);root.add(ceo);box(ceo,7.3,.14,3.2,new THREE.MeshStandardMaterial({color:0x46566d}),0,.03,0);box(ceo,7.3,1.8,.12,mats.glass,0,.95,-1.58,false);box(ceo,.12,1.8,3.2,mats.glass,-3.6,.95,0,false);box(ceo,.12,1.8,3.2,mats.glass,3.6,.95,0,false);const ceolabel=textSprite('CEO OFFICE & BOARDROOM','#93c5fd');ceolabel.scale.set(4.4,.8,1);ceolabel.position.set(0,2.05,-1.2);ceo.add(ceolabel);
 // furniture helpers
 function desk(g,x,z,color=0x9b6b46){const wood=new THREE.MeshStandardMaterial({color,roughness:.7});box(g,1.55,.16,.78,wood,x,.86,z);for(let dx of [-.62,.62])for(let dz of [-.28,.28])box(g,.08,.82,.08,mats.dark,x+dx,.41,z+dz);box(g,.88,.06,.5,mats.black,x,.99,z-.05);box(g,.8,.42,.035,mats.screen,x,1.22,z-.19);box(g,.9,.025,.55,mats.dark,x,1.015,z-.03);}
 function chair(g,x,z){cyl(g,.32,.32,.12,mats.dark,x,.5,z,16);cyl(g,.045,.045,.55,mats.dark,x,.22,z,8);box(g,.58,.66,.1,mats.blue,x,.86,z+.29);}
 function plant(g,x,z){cyl(g,.22,.28,.32,mats.wood,x,.22,z);for(let a=0;a<5;a++){let leaf=sphere(g,.13,mats.plant,x+Math.cos(a*1.25)*.18,.55+Math.sin(a*1.25)*.08,z+Math.sin(a*1.25)*.18);leaf.scale.set(.75,1.5,.75)}}
 function sofa(g,x,z){box(g,1.4,.36,.55,new THREE.MeshStandardMaterial({color:0x294e6b}),x,.38,z);box(g,1.4,.55,.18,new THREE.MeshStandardMaterial({color:0x376b8f}),x,.68,z+.2)}
-roomDefs.forEach((r,idx)=>{const g=roomGroups[r.id];desk(g,-1.65,.35,r.id==='gold'?0x977044:0x9b6b46);chair(g,-1.65,1.2);desk(g,1.5,.35);chair(g,1.5,1.2);plant(g,-3,-2.5);if(['studio','business','ops','motor'].includes(r.id))sofa(g,0,2.2);else{box(g,1,.08,.75,mats.dark,0,.58,-1.3);box(g,.88,.4,.04,mats.screen,0,.82,-1.5)}});
-// CEO furniture + meeting table
-box(ceo,2.2,.18,.9,mats.wood,0,.85,.35);for(let x of [-.8,.8])for(let z of [-.25,.25])box(ceo,.08,.8,.08,mats.dark,x,.4,z+.35);for(let i=0;i<4;i++){const a=i*Math.PI/2;chair(ceo,Math.cos(a)*1.5,.6+Math.sin(a)*.5)}
-sofa(ceo,-2.6,.55);plant(ceo,3,.8);
+roomDefs.forEach(r=>{
+ const g=roomGroups[r.id];
+ box(g,3.3,.16,1.5,mats.wood,0,.84,0);
+ for(const x of [-1.25,1.25])for(const z of [-.5,.5])box(g,.08,.8,.08,mats.dark,x,.42,z);
+ box(g,2.65,.05,1.15,mats.dark,0,.95,0);
+ box(g,1.5,.48,.05,mats.screen,0,1.26,-1.08);
+ chair(g,-2.15,-.15);chair(g,2.15,-.15);chair(g,0,-2.25);chair(g,0,2.25);
+ plant(g,-3,-2.5);
+});
+const sign=textSprite('ACTIVE PROJECT · TEAM MEETING','#67e8f9',650);sign.scale.set(3.9,.65,1);sign.position.set(0,3.25,0);root.add(sign);
 // reception sign
 const sign=textSprite('BECARIO MEDIA · THE OFFICE','#67e8f9',650);sign.scale.set(4.2,.8,1);sign.position.set(0,3.8,0);root.add(sign);
 // Human agent models
 const agents=[
-{id:'ceo-assistant',name:'Alex',role:'Chief of Staff',room:'board',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x64748b},
-{id:'ia-editor',name:'Nora',role:'Editora de IA',room:'ia',emoji:'👩🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0891b2},
-{id:'ia-research',name:'Leo',role:'Investigador IA',room:'ia',emoji:'🧑🏽‍🔬',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0e7490},
-{id:'gold-editor',name:'Clara',role:'Analista Gold',room:'gold',emoji:'👩🏼‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0xb7791f},
-{id:'gold-research',name:'Hugo',role:'Research de metales',room:'gold',emoji:'🧑🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0xa16207},
-{id:'football-editor',name:'Dani',role:'Editor de Fútbol',room:'football',emoji:'🧑🏽‍🦱',task:'Sin automatización real conectada todavía.',state:'idle',color:0x15803d},
-{id:'football-data',name:'Irene',role:'Analista deportivo',room:'football',emoji:'👩🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x16a34a},
-{id:'finance-editor',name:'Marco',role:'Editor Finance',room:'finance',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x2563eb},
-{id:'finance-risk',name:'Eva',role:'Fact-check financiero',room:'finance',emoji:'👩🏽‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x1d4ed8},
-{id:'producer',name:'Mia',role:'Productora audiovisual',room:'studio',emoji:'👩🏻‍🎨',task:'Sin automatización real conectada todavía.',state:'idle',color:0x7c3aed},
-{id:'voice',name:'Noah',role:'Voz y sonido',room:'studio',emoji:'🧑🏼‍🎤',task:'Sin automatización real conectada todavía.',state:'idle',color:0x6d28d9},
-{id:'business-dev',name:'Sara',role:'Business development',room:'business',emoji:'👩🏾‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0xc2410c},
-{id:'outreach',name:'Adrián',role:'Prospección comercial',room:'business',emoji:'🧑🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0xea580c},
-{id:'automation',name:'Kai',role:'Ingeniero n8n',room:'ops',emoji:'🧑🏽‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0e7490},
-{id:'quality',name:'Lucía',role:'Control de calidad',room:'ops',emoji:'👩🏼‍🔬',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0f766e},
-{id:'motor-editor',name:'Eric',role:'Editor Motor',room:'motor',emoji:'🧑🏻‍🔧',task:'Sin automatización real conectada todavía.',state:'idle',color:0xbe185d},
-{id:'gaming-editor',name:'Aina',role:'Editora Gaming',room:'motor',emoji:'👩🏽‍🎮',task:'Sin automatización real conectada todavía.',state:'idle',color:0xdb2777},
-{id:'analyst',name:'Mateo',role:'Analista de audiencia',room:'board',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x475569}
+{id:'ia-editor',name:'Nora',role:'Editora de IA',room:'x-content',emoji:'👩🏻‍💻',task:'Esperando la próxima ejecución real del proyecto.',state:'idle',color:0x0891b2},
+{id:'ia-research',name:'Leo',role:'Investigador IA',room:'x-content',emoji:'🧑🏽‍🔬',task:'Esperando la próxima ejecución real del proyecto.',state:'idle',color:0x0e7490},
+{id:'automation',name:'Kai',role:'Ingeniero de automatización',room:'x-content',emoji:'🧑🏽‍💻',task:'Esperando la próxima ejecución real del proyecto.',state:'idle',color:0x22a6a1}
 ];
 const agentObjects=[];
 function makeAgent(a,index){const g=new THREE.Group();const bodyMat=new THREE.MeshStandardMaterial({color:a.color,roughness:.72});const skin=new THREE.MeshStandardMaterial({color:[0xe8b894,0xc98e69,0xf1c9a5,0xa96f50][index%4],roughness:.9});const darkHair=new THREE.MeshStandardMaterial({color:[0x302a2a,0x392b24,0x1f2937,0x4b362b][index%4]});
@@ -127,7 +107,7 @@ const armL=box(g,.11,.55,.12,skin,-.31,1.06,0);armL.rotation.z=-.22;const armR=b
 const halo=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,6,24),new THREE.MeshBasicMaterial({color:a.state==='meeting'?0xfbbf24:a.state==='working'?0x4ade80:0x94a3b8}));halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);
 const badge=textSprite(a.name,'#ffffff',220);badge.scale.set(1.05,.25,1);badge.position.set(0,2.02,0);g.add(badge);
 g.userData={agent:a,armL,armR,legL,legR,halo,phase:index*.75,walk:false,target:null,roomId:a.room};
-const isBoard=a.room==='board';const pos=roomDefs.find(r=>r.id===a.room)||(isBoard?{x:0,z:0}:null);if(!pos)throw new Error('Departamento desconocido: '+a.room);const spreadX=isBoard?(index%2===0?-1.25:1.25):((index%3)-1)*1.65;const spreadZ=isBoard?.18:(Math.floor(index/3)%2)*1.35+.8;g.position.set(pos.x+spreadX,.18,pos.z+spreadZ);root.add(g);g.traverse(o=>{if(o.isMesh){o.userData.agentId=a.id}});agentObjects.push(g);clickTargets.push(g);return g}
+const pos=roomDefs.find(r=>r.id===a.room);if(!pos)throw new Error('Proyecto sin sala activa: '+a.room);const meetingSpots=[[-2.7,-2.2],[2.7,-2.2],[0,2.65]];const spot=meetingSpots[index%meetingSpots.length];g.position.set(pos.x+spot[0],.18,pos.z+spot[1]);root.add(g);g.traverse(o=>{if(o.isMesh){o.userData.agentId=a.id}});agentObjects.push(g);clickTargets.push(g);return g}
 agents.forEach(makeAgent);
 // Extra detail: presentation screen, indoor trees, light panels
 for(const r of roomDefs){const g=roomGroups[r.id];for(let x of [-2.7,2.7]){box(g,.42,.06,.42,mats.gold,x,.13,2.75,false);cyl(g,.04,.05,.22,mats.gold,x,.25,2.75,8)} }
@@ -137,7 +117,7 @@ const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let selectedRoom
 function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;const paused=a.task.toUpperCase().includes('PAUSADA');const waiting=a.state==='meeting'&&a.task.toLowerCase().includes('esperando');document.getElementById('agentState').textContent=paused?'⏸ PAUSADA':a.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':a.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
 document.getElementById('closeCard').onclick=()=>card.classList.remove('show');
 renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(clickTargets,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.agent&&!o.userData.roomId)o=o.parent;if(o?.userData.agent)selectAgent(o);else if(o?.userData.roomId)focusRoom(o.userData.roomId)});
-function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(31,32,36);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r&&id==='board'){agentObjects.forEach(g=>{g.visible=g.userData.roomId==='board'});controls.target.set(0,0,0);camera.position.set(15,18,19);controls.update();return}if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+12,17,r.z+15);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
+function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(18,18,22);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+10,13,r.z+12);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
 document.querySelectorAll('.roombtn').forEach(b=>b.addEventListener('click',()=>{agentObjects.forEach(g=>g.visible=true);focusRoom(b.dataset.room)}));
 document.getElementById('homeBtn').onclick=()=>{agentObjects.forEach(g=>g.visible=true);focusRoom('all')};
 document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Reanudar':'Ⅱ Pausar'};
