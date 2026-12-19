@@ -6,6 +6,8 @@ Versión web de la oficina 3D de Becario Media. Se ejecuta en el navegador; no r
 Abre `index.html` desde un servidor web local o desde el sitio publicado. Three.js se carga desde jsDelivr, por lo que el navegador necesita conexión a internet.
 
 ## Publicación automática con GitHub Pages
+
+El repositorio se publica con GitHub Actions en cada actualización de `main`. La página web publicada será pública; el código de este repositorio también es público.
 1. En GitHub entra en **Settings → Pages**.
 2. En **Build and deployment → Source**, selecciona **GitHub Actions**.
 3. El workflow `.github/workflows/deploy.yml` publicará la web automáticamente al hacer push a `main`.
