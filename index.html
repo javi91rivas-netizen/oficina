@@ -26,16 +26,16 @@
 <body>
 <canvas id="scene"></canvas>
 <div class="topbar">
-  <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">AI-POWERED MEDIA COMPANY · VIRTUAL CAMPUS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">DEMO EN VIVO</span></div></div>
-  <div class="metrics"><div class="metric"><b id="agentsNum">18</b><span>Agentes visibles</span></div><div class="metric"><b id="workingNum">12</b><span>En actividad</span></div><div class="metric"><b id="meetNum">2</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">10</b><span>Marcas</span></div></div>
+  <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">AI-POWERED MEDIA COMPANY · VIRTUAL CAMPUS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">CONECTANDO CON N8N</span></div></div>
+  <div class="metrics"><div class="metric"><b id="agentsNum">18</b><span>Agentes visibles</span></div><div class="metric"><b id="workingNum">0</b><span>En actividad</span></div><div class="metric"><b id="meetNum">0</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">10</b><span>Marcas</span></div></div>
 </div>
 <div class="hint">ARRASTRA PARA GIRAR · RUEDA PARA ZOOM · HAZ CLIC EN UN AGENTE O UNA SALA</div>
 <nav class="side"><div class="sidehead">DEPARTAMENTOS</div><button class="roombtn active" data-room="all"><span class="roomico">⌂</span><span>Vista general<small>Todo el campus</small></span></button><button class="roombtn" data-room="ia"><span class="roomico">✦</span><span>Becario de IA<small>Research & AI lab</small></span></button><button class="roombtn" data-room="gold"><span class="roomico">◆</span><span>Becario Gold<small>Commodities desk</small></span></button><button class="roombtn" data-room="football"><span class="roomico">⚽</span><span>Becario Fútbol<small>Sports newsroom</small></span></button><button class="roombtn" data-room="finance"><span class="roomico">＄</span><span>Becario Finance<small>Markets desk</small></span></button><button class="roombtn" data-room="studio"><span class="roomico">▣</span><span>Media Studio<small>Video & production</small></span></button><button class="roombtn" data-room="business"><span class="roomico">↗</span><span>Negocios<small>Growth & sales</small></span></button><button class="roombtn" data-room="ops"><span class="roomico">⌘</span><span>Operaciones<small>Automation & QA</small></span></button><button class="roombtn" data-room="motor"><span class="roomico">◈</span><span>Motor & Gaming<small>Culture desk</small></span></button><button class="roombtn" data-room="board"><span class="roomico">▤</span><span>Consejo<small>CEO & meetings</small></span></button></nav>
-<div class="controls"><button class="ctl" id="homeBtn">⌂ Vista inicial</button><button class="ctl" id="pauseBtn">Ⅱ Pausar</button><button class="ctl" id="meetingBtn">＋ Convocar reunión</button><button class="ctl" id="connectBtn">⛓ Conectar n8n</button></div>
-<div class="bottom"><div class="bottomhead"><strong>ACTIVIDAD DE LA OFICINA</strong><span id="activityStatus">SIMULACIÓN VISUAL</span></div><div id="events"><div class="event"><span class="eventtime">08:30</span><span class="eventmsg">Editor IA preparando el briefing diario.</span><span class="eventtag">working</span></div><div class="event"><span class="eventtime">08:24</span><span class="eventmsg">Equipo Finance revisando mercados.</span><span class="eventtag">working</span></div><div class="event"><span class="eventtime">08:18</span><span class="eventmsg">Reunión editorial en la sala de consejo.</span><span class="eventtag">meeting</span></div></div></div>
+<div class="controls"><button class="ctl" id="homeBtn">⌂ Vista inicial</button><button class="ctl" id="pauseBtn">Ⅱ Pausar</button><button class="ctl" id="meetingBtn" disabled title="No hay un calendario conectado">＋ Reunión (sin conectar)</button><button class="ctl" id="connectBtn">⛓ Conectar n8n</button></div>
+<div class="bottom"><div class="bottomhead"><strong>ACTIVIDAD DE LA OFICINA</strong><span id="activityStatus">CONECTANDO CON N8N…</span></div><div id="events"><div class="event"><span class="eventtime">—</span><span class="eventmsg">Esperando el primer estado real de n8n…</span><span class="eventtag">conectando</span></div></div></div>
 <div class="agentcard" id="agentcard"><div class="agenttop"><div class="avatar" id="agentEmoji">🧑‍💻</div><div><div class="agentname" id="agentName">Agente</div><div class="agentrole" id="agentRole">Departamento</div></div><button class="close" id="closeCard">×</button></div><div class="agentstate" id="agentState">TRABAJANDO</div><div class="agenttask" id="agentTask">Preparando el siguiente contenido.</div></div>
 <div class="legend">🟢 Trabajando &nbsp; 🟡 Reunión &nbsp; ⚪ Disponible</div>
-<div class="footnote">La animación representa la oficina. La actividad real de n8n se identifica por separado en el panel de conexión.</div>
+<div class="footnote">Estados y eventos consultados en directo desde n8n. Los departamentos sin workflows conectados aparecen disponibles; las reuniones y publicaciones no se ejecutan desde esta vista.</div>
 <div class="modalwrap" id="modalwrap"><div class="modal"><h2>Conectar actividad real de n8n</h2><p>Configura un endpoint de lectura (GET) que devuelva el estado de los agentes. La oficina consultará ese endpoint periódicamente. No introduzcas aquí claves privadas ni tokens de API: usa autenticación protegida en n8n o un proxy seguro.</p><label for="endpoint">URL del webhook / endpoint de estado</label><input id="endpoint" placeholder="https://tu-n8n/webhook/becario-hq-status"/><label for="interval">Frecuencia de actualización (segundos)</label><input id="interval" type="number" min="5" max="300" value="15"/><p>Formato esperado: <code>{"agents":[{"id":"ia-editor","state":"working","task":"Preparando briefing"}],"events":[{"time":"09:15","agentId":"ia-editor","message":"Briefing generado","status":"success"}]}</code></p><div class="row"><button id="cancelConnect">Cancelar</button><button class="primary" id="saveConnect">Guardar y conectar</button><button id="disconnect">Desconectar</button></div><p id="connectMsg"></p></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -101,24 +101,24 @@ sofa(ceo,-2.6,.55);plant(ceo,3,.8);
 const sign=textSprite('BECARIO MEDIA · THE OFFICE','#67e8f9',650);sign.scale.set(4.2,.8,1);sign.position.set(0,3.8,0);root.add(sign);
 // Human agent models
 const agents=[
-{id:'ceo-assistant',name:'Alex',role:'Chief of Staff',room:'board',emoji:'🧑🏻‍💼',task:'Coordinando prioridades y revisando la actividad de las marcas.',state:'meeting',color:0x64748b},
-{id:'ia-editor',name:'Nora',role:'Editora de IA',room:'ia',emoji:'👩🏻‍💻',task:'Preparando el briefing de novedades de inteligencia artificial.',state:'working',color:0x0891b2},
-{id:'ia-research',name:'Leo',role:'Investigador IA',room:'ia',emoji:'🧑🏽‍🔬',task:'Contrastando fuentes y seleccionando ideas de contenido.',state:'working',color:0x0e7490},
-{id:'gold-editor',name:'Clara',role:'Analista Gold',room:'gold',emoji:'👩🏼‍💼',task:'Revisando el contexto de oro y materias primas.',state:'working',color:0xb7791f},
-{id:'gold-research',name:'Hugo',role:'Research de metales',room:'gold',emoji:'🧑🏻‍💻',task:'Preparando contexto y fuentes para el informe Gold.',state:'idle',color:0xa16207},
-{id:'football-editor',name:'Dani',role:'Editor de Fútbol',room:'football',emoji:'🧑🏽‍🦱',task:'Buscando historias y estadísticas para la redacción.',state:'working',color:0x15803d},
-{id:'football-data',name:'Irene',role:'Analista deportivo',room:'football',emoji:'👩🏻‍💻',task:'Analizando datos y tendencias de fútbol.',state:'working',color:0x16a34a},
-{id:'finance-editor',name:'Marco',role:'Editor Finance',room:'finance',emoji:'🧑🏻‍💼',task:'Organizando el resumen de mercados y economía.',state:'working',color:0x2563eb},
-{id:'finance-risk',name:'Eva',role:'Fact-check financiero',room:'finance',emoji:'👩🏽‍💻',task:'Comprobando cifras, fechas y fuentes financieras.',state:'meeting',color:0x1d4ed8},
-{id:'producer',name:'Mia',role:'Productora audiovisual',room:'studio',emoji:'👩🏻‍🎨',task:'Preparando la secuencia visual del próximo Reel.',state:'working',color:0x7c3aed},
-{id:'voice',name:'Noah',role:'Voz y sonido',room:'studio',emoji:'🧑🏼‍🎤',task:'Revisando la locución y la mezcla de audio.',state:'working',color:0x6d28d9},
-{id:'business-dev',name:'Sara',role:'Business development',room:'business',emoji:'👩🏾‍💼',task:'Investigando pymes con oportunidades digitales.',state:'working',color:0xc2410c},
-{id:'outreach',name:'Adrián',role:'Prospección comercial',room:'business',emoji:'🧑🏻‍💻',task:'Verificando destinatarios antes de preparar propuestas.',state:'idle',color:0xea580c},
-{id:'automation',name:'Kai',role:'Ingeniero n8n',room:'ops',emoji:'🧑🏽‍💻',task:'Supervisando automatizaciones y ejecuciones de workflows.',state:'working',color:0x0e7490},
-{id:'quality',name:'Lucía',role:'Control de calidad',room:'ops',emoji:'👩🏼‍🔬',task:'Revisando duplicados, errores y aprobaciones pendientes.',state:'meeting',color:0x0f766e},
-{id:'motor-editor',name:'Eric',role:'Editor Motor',room:'motor',emoji:'🧑🏻‍🔧',task:'Curando novedades de automoción y tecnología.',state:'working',color:0xbe185d},
-{id:'gaming-editor',name:'Aina',role:'Editora Gaming',room:'motor',emoji:'👩🏽‍🎮',task:'Seleccionando temas de videojuegos y cultura gamer.',state:'idle',color:0xdb2777},
-{id:'analyst',name:'Mateo',role:'Analista de audiencia',room:'board',emoji:'🧑🏻‍💼',task:'Revisando rendimiento y oportunidades editoriales.',state:'working',color:0x475569}
+{id:'ceo-assistant',name:'Alex',role:'Chief of Staff',room:'board',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x64748b},
+{id:'ia-editor',name:'Nora',role:'Editora de IA',room:'ia',emoji:'👩🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0891b2},
+{id:'ia-research',name:'Leo',role:'Investigador IA',room:'ia',emoji:'🧑🏽‍🔬',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0e7490},
+{id:'gold-editor',name:'Clara',role:'Analista Gold',room:'gold',emoji:'👩🏼‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0xb7791f},
+{id:'gold-research',name:'Hugo',role:'Research de metales',room:'gold',emoji:'🧑🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0xa16207},
+{id:'football-editor',name:'Dani',role:'Editor de Fútbol',room:'football',emoji:'🧑🏽‍🦱',task:'Sin automatización real conectada todavía.',state:'idle',color:0x15803d},
+{id:'football-data',name:'Irene',role:'Analista deportivo',room:'football',emoji:'👩🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x16a34a},
+{id:'finance-editor',name:'Marco',role:'Editor Finance',room:'finance',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x2563eb},
+{id:'finance-risk',name:'Eva',role:'Fact-check financiero',room:'finance',emoji:'👩🏽‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x1d4ed8},
+{id:'producer',name:'Mia',role:'Productora audiovisual',room:'studio',emoji:'👩🏻‍🎨',task:'Sin automatización real conectada todavía.',state:'idle',color:0x7c3aed},
+{id:'voice',name:'Noah',role:'Voz y sonido',room:'studio',emoji:'🧑🏼‍🎤',task:'Sin automatización real conectada todavía.',state:'idle',color:0x6d28d9},
+{id:'business-dev',name:'Sara',role:'Business development',room:'business',emoji:'👩🏾‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0xc2410c},
+{id:'outreach',name:'Adrián',role:'Prospección comercial',room:'business',emoji:'🧑🏻‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0xea580c},
+{id:'automation',name:'Kai',role:'Ingeniero n8n',room:'ops',emoji:'🧑🏽‍💻',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0e7490},
+{id:'quality',name:'Lucía',role:'Control de calidad',room:'ops',emoji:'👩🏼‍🔬',task:'Sin automatización real conectada todavía.',state:'idle',color:0x0f766e},
+{id:'motor-editor',name:'Eric',role:'Editor Motor',room:'motor',emoji:'🧑🏻‍🔧',task:'Sin automatización real conectada todavía.',state:'idle',color:0xbe185d},
+{id:'gaming-editor',name:'Aina',role:'Editora Gaming',room:'motor',emoji:'👩🏽‍🎮',task:'Sin automatización real conectada todavía.',state:'idle',color:0xdb2777},
+{id:'analyst',name:'Mateo',role:'Analista de audiencia',room:'board',emoji:'🧑🏻‍💼',task:'Sin automatización real conectada todavía.',state:'idle',color:0x475569}
 ];
 const agentObjects=[];
 function makeAgent(a,index){const g=new THREE.Group();const bodyMat=new THREE.MeshStandardMaterial({color:a.color,roughness:.72});const skin=new THREE.MeshStandardMaterial({color:[0xe8b894,0xc98e69,0xf1c9a5,0xa96f50][index%4],roughness:.9});const darkHair=new THREE.MeshStandardMaterial({color:[0x302a2a,0x392b24,0x1f2937,0x4b362b][index%4]});
@@ -134,33 +134,85 @@ for(const r of roomDefs){const g=roomGroups[r.id];for(let x of [-2.7,2.7]){box(g
 // transparent hovering data labels for departments are already on wall panels
 // Interaction and raycasting
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let selectedRoom='all',paused=false,selectedAgent=null;const card=document.getElementById('agentcard');
-function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;document.getElementById('agentState').textContent=a.state==='working'?'● TRABAJANDO':a.state==='meeting'?'● EN REUNIÓN':'○ DISPONIBLE';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
+function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;const waiting=a.state==='meeting'&&a.task.toLowerCase().includes('esperando');document.getElementById('agentState').textContent=a.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':a.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
 document.getElementById('closeCard').onclick=()=>card.classList.remove('show');
 renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(clickTargets,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.agent&&!o.userData.roomId)o=o.parent;if(o?.userData.agent)selectAgent(o);else if(o?.userData.roomId)focusRoom(o.userData.roomId)});
 function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(31,32,36);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r&&id==='board'){agentObjects.forEach(g=>{g.visible=g.userData.roomId==='board'});controls.target.set(0,0,0);camera.position.set(15,18,19);controls.update();return}if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+12,17,r.z+15);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
 document.querySelectorAll('.roombtn').forEach(b=>b.addEventListener('click',()=>{agentObjects.forEach(g=>g.visible=true);focusRoom(b.dataset.room)}));
 document.getElementById('homeBtn').onclick=()=>{agentObjects.forEach(g=>g.visible=true);focusRoom('all')};
 document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Reanudar':'Ⅱ Pausar'};
-const eventBox=document.getElementById('events');const timeNow=()=>new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});function addEvent(msg,tag='working'){const el=document.createElement('div');el.className='event';el.innerHTML=`<span class="eventtime">${timeNow()}</span><span class="eventmsg"></span><span class="eventtag"></span>`;el.querySelector('.eventmsg').textContent=msg;el.querySelector('.eventtag').textContent=tag;eventBox.prepend(el);while(eventBox.children.length>4)eventBox.lastChild.remove()}
-document.getElementById('meetingBtn').onclick=()=>{const pool=agentObjects.filter(g=>g.userData.roomId!=='board');pool.slice(0,4).forEach(g=>{g.userData.agent.state='meeting';g.userData.agent.task='Convocado a una reunión de coordinación.';g.userData.halo.material.color.set(0xfbbf24)});addEvent('Reunión de coordinación convocada en la sala del consejo.','meeting');document.getElementById('meetNum').textContent='4'};
+const eventBox=document.getElementById('events');const timeNow=()=>new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});function addEvent(msg,tag='working',time=null){const el=document.createElement('div');el.className='event';el.innerHTML=`<span class="eventtime"></span><span class="eventmsg"></span><span class="eventtag"></span>`;el.querySelector('.eventtime').textContent=time||timeNow();el.querySelector('.eventmsg').textContent=msg;el.querySelector('.eventtag').textContent=tag;eventBox.prepend(el);while(eventBox.children.length>6)eventBox.lastChild.remove()}
 // Animation: agents walk gently around their room stations
-function setTarget(g){const a=g.userData.agent;const r=roomDefs.find(x=>x.id===a.room)||(a.room==='board'?{x:0,z:0}:null);if(!r)return;const spread=a.room==='board'?1.1:3.2;const depth=a.room==='board'?.7:2.5;g.userData.target=new THREE.Vector3(r.x+(Math.random()-.5)*spread,.18,r.z+(Math.random()-.5)*depth);g.userData.walk=true}
-agentObjects.forEach((g,i)=>{if(i%3!==0)setTarget(g)});
-let lastEvent=Date.now();function animate(){requestAnimationFrame(animate);const t=performance.now()*.001;if(!paused){agentObjects.forEach((g,i)=>{const u=g.userData;u.phase+=.045;const a=u.agent;if(u.walk&&u.target){const d=u.target.clone().sub(g.position);if(d.length()<.08){u.walk=false;g.rotation.y=Math.atan2(d.x,d.z);if(Math.random()>.35)setTimeout(()=>{if(!paused&&g.visible)setTarget(g)},1000+Math.random()*1800)}else{d.normalize();g.position.addScaledVector(d,.014);g.rotation.y=Math.atan2(d.x,d.z);u.legL.rotation.x=Math.sin(u.phase*2)*.34;u.legR.rotation.x=-Math.sin(u.phase*2)*.34;u.armL.rotation.x=-u.legL.rotation.x*.7;u.armR.rotation.x=-u.legR.rotation.x*.7}}else{u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x=Math.sin(u.phase)*.045;u.armR.rotation.x=-Math.sin(u.phase)*.045;g.position.y=.18+Math.sin(u.phase)*.018}u.halo.material.opacity=.7+.3*Math.sin(u.phase*1.8);u.halo.material.transparent=true;});if(Date.now()-lastEvent>9200){const samples=['El equipo de investigación ha actualizado su briefing.','Control de calidad ha revisado una pieza antes de publicación.','El estudio audiovisual está preparando una nueva edición.','Operaciones ha comprobado el estado de sus automatizaciones.','Una marca ha solicitado revisión editorial.'];addEvent(samples[Math.floor(Math.random()*samples.length)],'demo');lastEvent=Date.now()}}
+function setTarget(g){const a=g.userData.agent;if(a.state!=='working'){g.userData.walk=false;g.userData.target=null;return}const r=roomDefs.find(x=>x.id===a.room)||(a.room==='board'?{x:0,z:0}:null);if(!r)return;const spread=a.room==='board'?1.1:3.2;const depth=a.room==='board'?.7:2.5;g.userData.target=new THREE.Vector3(r.x+(Math.random()-.5)*spread,.18,r.z+(Math.random()-.5)*depth);g.userData.walk=true}
+agentObjects.forEach(g=>setTarget(g));
+function animate(){requestAnimationFrame(animate);const t=performance.now()*.001;if(!paused){agentObjects.forEach((g,i)=>{const u=g.userData;u.phase+=.045;const a=u.agent;if(u.walk&&u.target){const d=u.target.clone().sub(g.position);if(d.length()<.08){u.walk=false;g.rotation.y=Math.atan2(d.x,d.z);if(Math.random()>.35)setTimeout(()=>{if(!paused&&g.visible)setTarget(g)},1000+Math.random()*1800)}else{d.normalize();g.position.addScaledVector(d,.014);g.rotation.y=Math.atan2(d.x,d.z);u.legL.rotation.x=Math.sin(u.phase*2)*.34;u.legR.rotation.x=-Math.sin(u.phase*2)*.34;u.armL.rotation.x=-u.legL.rotation.x*.7;u.armR.rotation.x=-u.legR.rotation.x*.7}}else{u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x=Math.sin(u.phase)*.045;u.armR.rotation.x=-Math.sin(u.phase)*.045;g.position.y=.18+Math.sin(u.phase)*.018}u.halo.material.opacity=.7+.3*Math.sin(u.phase*1.8);u.halo.material.transparent=true;});}
 controls.update();renderer.render(scene,camera)}animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 // n8n live polling: GET status endpoint; expected payload maps ids to state/task and events.
 const modal=document.getElementById('modalwrap'),endpoint=document.getElementById('endpoint'),intervalInput=document.getElementById('interval'),connectMsg=document.getElementById('connectMsg');let poller=null;
-document.getElementById('connectBtn').onclick=()=>{modal.classList.add('show');const saved=localStorage.getItem('bm_endpoint');if(saved)endpoint.value=saved;intervalInput.value=localStorage.getItem('bm_interval')||'15'};
-document.getElementById('cancelConnect').onclick=()=>modal.classList.remove('show');document.getElementById('disconnect').onclick=()=>{if(poller)clearInterval(poller);poller=null;localStorage.removeItem('bm_endpoint');document.getElementById('modeLabel').textContent='DEMO EN VIVO';document.getElementById('activityStatus').textContent='SIMULACIÓN VISUAL';connectMsg.textContent='Desconectado. Se mantiene la animación de demostración.'};
-async function pollLive(url){try{const res=await fetch(url,{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();if(Array.isArray(data.agents)){for(const update of data.agents){const g=agentObjects.find(x=>x.userData.agent.id===update.id);if(!g)continue;const a=g.userData.agent;if(update.state)a.state=update.state;if(update.task)a.task=update.task;g.userData.halo.material.color.set(a.state==='meeting'?0xfbbf24:a.state==='working'?0x4ade80:0x94a3b8)}}if(Array.isArray(data.events)){const e=data.events[0];if(e&&e.message){const marker='bm_last_event';const fingerprint=(e.time||'')+e.message;if(sessionStorage.getItem(marker)!==fingerprint){addEvent(e.message,e.status||'live');sessionStorage.setItem(marker,fingerprint)}}}document.getElementById('modeLabel').textContent='N8N CONECTADO';document.getElementById('activityStatus').textContent='DATOS RECIBIDOS DE N8N';document.getElementById('workingNum').textContent=agents.filter(a=>a.state==='working').length;document.getElementById('meetNum').textContent=agents.filter(a=>a.state==='meeting').length;return true}catch(err){document.getElementById('modeLabel').textContent='ERROR DE CONEXIÓN';document.getElementById('activityStatus').textContent=err.message;return false}}
-document.getElementById('saveConnect').onclick=async()=>{const url=endpoint.value.trim();if(!/^https?:\/\//i.test(url)){connectMsg.textContent='Introduce una URL http(s) válida.';return}const secs=Math.max(5,Math.min(300,Number(intervalInput.value)||15));localStorage.setItem('bm_endpoint',url);localStorage.setItem('bm_interval',String(secs));if(poller)clearInterval(poller);connectMsg.textContent='Probando conexión…';const ok=await pollLive(url);if(ok){poller=setInterval(()=>pollLive(url),secs*1000);connectMsg.textContent='Conectado. Actualización cada '+secs+' segundos.'}else{connectMsg.textContent='No se pudo leer el endpoint. Revisa URL, CORS y formato JSON.'}};
-// Seed an evidence panel from the currently inspected n8n workspace. These are point-in-time facts, not live API data.
-addEvent('n8n: X Content & Revenue Desk · ejecución real completada 19 dic, 08:30 (Madrid).','real');
-addEvent('n8n: Radar RSS IA · inactivo; última ejecución correcta 18 dic, 22:06 (Madrid).','snapshot');
-addEvent('n8n: Reel Factory · inactivo; ejecuciones manuales registradas.','snapshot');
-addEvent('n8n: Transferencia de audio a Drive · inactivo.','snapshot');
-document.getElementById('activityStatus').textContent='SNAPSHOT N8N · 19 DIC 08:30';
+const defaultStatusUrl='https://rivas231.app.n8n.cloud/webhook/becario-hq-status';document.getElementById('connectBtn').onclick=()=>{modal.classList.add('show');endpoint.value=localStorage.getItem('bm_endpoint')||defaultStatusUrl;intervalInput.value=localStorage.getItem('bm_interval')||'15'};
+document.getElementById('cancelConnect').onclick=()=>modal.classList.remove('show');document.getElementById('disconnect').onclick=()=>{if(poller)clearInterval(poller);poller=null;localStorage.removeItem('bm_endpoint');agents.forEach(a=>{a.state='idle';a.task='Sin conexión con n8n.'});agentObjects.forEach(g=>{g.userData.walk=false;g.userData.target=null;g.userData.halo.material.color.set(0x94a3b8)});document.getElementById('workingNum').textContent='0';document.getElementById('meetNum').textContent='0';document.getElementById('modeLabel').textContent='DESCONECTADO';document.getElementById('activityStatus').textContent='SIN CONSULTA A N8N';eventBox.innerHTML='<div class="event"><span class="eventtime">—</span><span class="eventmsg">Desconectado de n8n.</span><span class="eventtag">off</span></div>';connectMsg.textContent='La oficina ya no consulta el estado de n8n.'};
+async function pollLive(url){
+ try{
+  const res=await fetch(url,{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();
+  if(data.source!=='n8n'||!Array.isArray(data.agents))throw new Error('Respuesta inesperada de n8n');
+  for(const update of data.agents){
+   const g=agentObjects.find(x=>x.userData.agent.id===update.id);
+   if(!g)continue;
+   const a=g.userData.agent;
+   const previous=a.state;
+   if(['working','meeting','idle'].includes(update.state))a.state=update.state;
+   if(typeof update.task==='string')a.task=update.task;
+   g.userData.halo.material.color.set(a.state==='meeting'?0xfbbf24:a.state==='working'?0x4ade80:0x94a3b8);
+   if(a.state==='working'&&previous!=='working')setTarget(g);
+   if(a.state!=='working'){g.userData.walk=false;g.userData.target=null}
+  }
+  if(selectedAgent){
+   document.getElementById('agentTask').textContent=selectedAgent.task;
+   const waiting=selectedAgent.state==='meeting'&&selectedAgent.task.toLowerCase().includes('esperando');
+   document.getElementById('agentState').textContent=selectedAgent.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':selectedAgent.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';
+   document.getElementById('agentState').style.color=selectedAgent.state==='working'?'#86efac':selectedAgent.state==='meeting'?'#fcd34d':'#cbd5e1';
+  }
+  eventBox.innerHTML='';
+  if(Array.isArray(data.events)){
+   for(const e of data.events.slice().reverse()){
+    if(e&&e.message)addEvent(e.message,e.status||'live',e.time||null);
+   }
+  }
+  if(!eventBox.children.length)addEvent('No hay ejecuciones recientes en los workflows conectados.','idle','—');
+  const working=agents.filter(a=>a.state==='working').length;
+  const waiting=agents.filter(a=>a.state==='meeting').length;
+  document.getElementById('workingNum').textContent=String(working);
+  document.getElementById('meetNum').textContent=String(waiting);
+  const activeCount=data.metrics&&Number.isFinite(data.metrics.activeWorkflows)?data.metrics.activeWorkflows:'?';
+  document.getElementById('modeLabel').textContent='N8N CONECTADO · '+activeCount+' WORKFLOW(S) ACTIVO(S)';
+  const updated=data.generatedAt?new Date(data.generatedAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):timeNow();
+  document.getElementById('activityStatus').textContent='ESTADO REAL · ACTUALIZADO '+updated;
+  return true;
+ }catch(err){
+  document.getElementById('modeLabel').textContent='N8N SIN CONEXIÓN';
+  document.getElementById('activityStatus').textContent=err.message;
+  return false;
+ }
+}
+document.getElementById('saveConnect').onclick=async()=>{
+ const url=endpoint.value.trim();
+ if(!/^https?:\\/\\//i.test(url)){connectMsg.textContent='Introduce una URL http(s) válida.';return}
+ const secs=Math.max(5,Math.min(300,Number(intervalInput.value)||15));
+ localStorage.setItem('bm_endpoint',url);
+ localStorage.setItem('bm_interval',String(secs));
+ if(poller)clearInterval(poller);
+ connectMsg.textContent='Probando conexión…';
+ const ok=await pollLive(url);
+ if(ok){poller=setInterval(()=>pollLive(url),secs*1000);connectMsg.textContent='Conectado. Actualización cada '+secs+' segundos.'}
+ else{connectMsg.textContent='No se pudo leer el endpoint. Revisa URL, CORS y formato JSON.'}
+};
+// Connect automatically to the real, read-only n8n status API.
+endpoint.value=localStorage.getItem('bm_endpoint')||defaultStatusUrl;
+intervalInput.value=localStorage.getItem('bm_interval')||'15';
+(async()=>{const url=endpoint.value;const ok=await pollLive(url);if(ok){localStorage.setItem('bm_endpoint',url);const secs=Math.max(5,Math.min(300,Number(intervalInput.value)||15));poller=setInterval(()=>pollLive(url),secs*1000);}})();
 </script>
 </body>
 </html>
