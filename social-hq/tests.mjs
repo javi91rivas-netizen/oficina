@@ -56,3 +56,15 @@ test('backup import rejects invalid dates, overlong copy and scheduled items wit
   assert.equal(result.skipped,3);
   assert.equal(result.items[0].id,'valid');
 });
+
+
+test('backup import cannot fabricate an externally published state', () => {
+  const result=rules.mergeBackup([], {items:[
+    {id:'published-claim',title:'Unverified',platform:'Instagram',status:'published',copy:'hello'},
+    {id:'approved-item',title:'Approved',platform:'Instagram',status:'approved',copy:'hello'}
+  ]});
+  assert.equal(result.imported,1);
+  assert.equal(result.skipped,1);
+  assert.equal(result.items[0].id,'approved-item');
+  assert.notEqual(result.items[0].status,'published');
+});
