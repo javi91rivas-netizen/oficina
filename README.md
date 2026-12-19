@@ -2,33 +2,50 @@
 
 Versión web de la oficina 3D de Becario Media. Se ejecuta en el navegador; no requiere instalar Python, Node.js ni ejecutar comandos en el ordenador.
 
-## Abrir localmente
-Abre `index.html` desde un servidor web local o desde el sitio publicado. Three.js se carga desde jsDelivr, por lo que el navegador necesita conexión a internet.
+## Abrir la oficina
 
-## Publicación automática con GitHub Pages
+- Web publicada: https://javi91rivas-netizen.github.io/oficina/
+- Repositorio y código fuente: https://github.com/javi91rivas-netizen/oficina
 
-El repositorio se publica con GitHub Actions en cada actualización de `main`. La página web publicada será pública; el código de este repositorio también es público.
-1. En GitHub entra en **Settings → Pages**.
-2. En **Build and deployment → Source**, selecciona **GitHub Actions**.
-3. El workflow `.github/workflows/deploy.yml` publicará la web automáticamente al hacer push a `main`.
+Three.js se carga desde jsDelivr; el navegador necesita conexión a internet.
 
-El repositorio puede permanecer privado, pero la disponibilidad de GitHub Pages para repositorios privados depende del plan de GitHub. La web publicada en Pages es pública por defecto; no pongas credenciales, tokens ni datos privados en el HTML.
+## Publicación
 
-## Conectar n8n
-Usa el botón **Conectar n8n** dentro de la oficina y configura un endpoint GET que devuelva JSON con esta forma:
+GitHub Actions publica automáticamente cada cambio en `main` mediante el workflow `.github/workflows/deploy.yml`. El repositorio y la web son públicos.
 
-```json
-{
-  "agents": [
-    { "id": "ia-editor", "state": "working", "task": "Preparando el briefing" }
-  ],
-  "events": [
-    { "time": "09:15", "message": "Briefing generado", "status": "success" }
-  ]
-}
-```
+## Estado real desde n8n
 
-Estados admitidos: `working`, `meeting` e `idle`. El endpoint debe permitir CORS desde el dominio publicado. No introduzcas tokens privados en el navegador; utiliza un endpoint/proxy protegido en n8n.
+La oficina consulta automáticamente este endpoint GET cada 15 segundos:
+
+`https://rivas231.app.n8n.cloud/webhook/becario-hq-status`
+
+El endpoint está alojado en n8n y utiliza la credencial de n8n de forma interna. Devuelve únicamente:
+
+- Identificadores de los puestos de la oficina y su estado (`working`, `meeting` o `idle`).
+- Una descripción breve del último estado de cada workflow conectado.
+- Los últimos eventos de ejecución: nombre del workflow, estado, modo y hora.
+- Un recuento de workflows activos, ejecuciones en curso, esperas y errores.
+
+No devuelve el contenido de los briefs, los datos completos de las ejecuciones ni credenciales.
+
+### Mapeo actual
+
+| Departamento / puestos | Workflow de n8n | Situación observada |
+|---|---|---|
+| Editora IA, Investigación IA y Automatización | El Becario de IA — X Content & Revenue Desk | Activo; ejecución programada diaria a las 08:30 (Europe/Madrid). |
+| Producción audiovisual y Control de calidad | El Becario de IA — Reel Factory (HeyGen + Shotstack) | Inactivo; flujo manual con aprobaciones. |
+| Analista | El Becario de IA — Radar de Noticias IA (RSS) | Inactivo. |
+| Voz y sonido | Muse Video 2 - Transferir audio a Drive | Inactivo. |
+| Resto de puestos | Sin workflow asociado | Se muestran disponibles, sin simular trabajo. |
+
+**Importante:** los 18 personajes son puestos visuales de la oficina, no 18 agentes autónomos ya creados en n8n. En la instancia conectada no hay objetos Agent guardados; el panel refleja los workflows y ejecuciones reales que sí existen. Para que otros departamentos realicen trabajo real hay que construir, probar y activar sus workflows específicos.
+
+La oficina no publica contenidos, envía correos ni convoca reuniones. El botón de reunión permanece desactivado porque no hay un calendario conectado.
+
+### Privacidad y seguridad
+
+La web y el endpoint de estado son públicos. El endpoint no exige credenciales y solo expone metadatos de estado y ejecución; la regla CORS limita los navegadores a la web de GitHub Pages, pero CORS no es un mecanismo de autenticación. No añadas tokens, briefs privados, datos de clientes ni secretos al HTML o a la respuesta pública.
 
 ## Nota sobre el modelo 3D
-La versión fuente colocaba dos agentes del departamento Consejo en un identificador de sala que no existía en la lista de departamentos 3D. Eso detenía la inicialización de Three.js. Esta versión asigna esos agentes al atrio central y permite que se muevan, evitando ese error.
+
+La versión fuente colocaba dos agentes del departamento Consejo en un identificador de sala que no existía en la lista de departamentos 3D. Esta versión asigna esos agentes al atrio central para evitar que la inicialización de Three.js falle.
