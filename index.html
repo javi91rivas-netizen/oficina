@@ -199,7 +199,7 @@ async function pollLive(url){
 }
 document.getElementById('saveConnect').onclick=async()=>{
  const url=endpoint.value.trim();
- if(!/^https?:\\/\\//i.test(url)){connectMsg.textContent='Introduce una URL http(s) válida.';return}
+ if(!(url.startsWith('http://')||url.startsWith('https://'))){connectMsg.textContent='Introduce una URL http(s) válida.';return}
  const secs=Math.max(5,Math.min(300,Number(intervalInput.value)||15));
  localStorage.setItem('bm_endpoint',url);
  localStorage.setItem('bm_interval',String(secs));
