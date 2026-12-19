@@ -26,3 +26,21 @@ test('state transitions require CEO approval before scheduling', () => {
   assert.equal(rules.canTransition('approved','scheduled'), true);
   assert.equal(rules.canTransition('failed','scheduled'), true);
 });
+
+test('imports valid backup records without overwriting existing IDs', () => {
+  const current=[{id:'same',title:'Keep',platform:'Instagram',status:'draft'}];
+  const backup={items:[
+    {id:'same',title:'Overwrite attempt',platform:'TikTok',status:'scheduled'},
+    {id:'new',title:'Imported',platform:'YouTube',status:'approved',copy:'hello',unexpectedSecret:'discard'}
+  ]};
+  const result=rules.mergeBackup(current,backup);
+  assert.equal(result.imported,1);
+  assert.equal(result.skipped,1);
+  assert.equal(result.items[0].title,'Keep');
+  assert.equal(result.items[1].id,'new');
+  assert.equal('unexpectedSecret' in result.items[1],false);
+});
+test('rejects malformed backup structures', () => {
+  assert.throws(()=>rules.mergeBackup([], '{bad json'));
+  assert.throws(()=>rules.mergeBackup([], {posts:[]}));
+});
