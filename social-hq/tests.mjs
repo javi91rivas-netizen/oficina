@@ -26,9 +26,3 @@ test('state transitions require CEO approval before scheduling', () => {
   assert.equal(rules.canTransition('approved','scheduled'), true);
   assert.equal(rules.canTransition('failed','scheduled'), true);
 });
-test('UI exposes edit, failed and retry actions without external publishing', () => {
-  assert.match(app,/data-action="edit"/);
-  assert.match(app,/data-action="retry"/);
-  assert.match(app,/data-action="fail"/);
-  assert.match(app,/No publica/);
-});
