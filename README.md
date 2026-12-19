@@ -36,11 +36,12 @@ No devuelve el contenido de los briefs, los datos completos de las ejecuciones n
 | Producción audiovisual y Control de calidad | El Becario de IA — Reel Factory (HeyGen + Shotstack) | Inactivo; flujo manual con aprobaciones. |
 | Analista | El Becario de IA — Radar de Noticias IA (RSS) | Inactivo. |
 | Voz y sonido | Muse Video 2 - Transferir audio a Drive | Inactivo. |
+| Business Development y Prospección | Tarea de ChatGPT «Prospección web LATAM» | Pausada tras un rebote y falta de verificación del remitente; última ejecución investigó Natural Artesanías (Colombia), sin envío. |
 | Resto de puestos | Sin workflow asociado | Se muestran disponibles, sin simular trabajo. |
 
 **Importante:** los 18 personajes son puestos visuales de la oficina, no 18 agentes autónomos ya creados en n8n. En la instancia conectada no hay objetos Agent guardados; el panel refleja los workflows y ejecuciones reales que sí existen. Para que otros departamentos realicen trabajo real hay que construir, probar y activar sus workflows específicos.
 
-La oficina no publica contenidos, envía correos ni convoca reuniones. El botón de reunión permanece desactivado porque no hay un calendario conectado.
+La oficina no publica contenidos ni envía correos desde el navegador. La tarea externa «Prospección web LATAM» permanece pausada por una incidencia de entrega e identidad remitente; su estado se refleja para Sara y Adrián, pero no se ejecuta desde la oficina. El botón de reunión permanece desactivado porque no hay un calendario conectado.
 
 ### Privacidad y seguridad
 
