@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const core = await readFile(new URL('./core.js', import.meta.url), 'utf8');
-const app = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 const vm = await import('node:vm');
 const sandbox = { URL, Date, globalThis: {} };
 vm.runInNewContext(core, sandbox);
