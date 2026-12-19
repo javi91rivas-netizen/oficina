@@ -12,10 +12,13 @@ MVP 0.1: panel editorial local-first integrado como ruta estática en la oficina
 ## Current implementation
 - Responsive dashboard, editorial calendar, content metadata library, queue and approval workflow.
 - Browser-local persistence (localStorage) and JSON backup export.
+- Local form validation: required title, supported channel, per-channel copy length and HTTPS asset links.
+- Edit existing records; track `failed` and manually return them to `scheduled` for a controlled retry (no external retry is executed).
 - Explicit pending integration states for Drive, Instagram, TikTok and YouTube.
 - No publishing, OAuth, external API calls, upload, or external messages.
 - Analytics show unavailable markers, never fabricated numbers.
 - Manual "published / verified" action only records the CEO's confirmation after an external post; it does not publish.
+- Unit tests: `node --test social-hq/tests.mjs` (Node 22); GitHub Actions workflow `.github/workflows/social-hq-checks.yml` runs on changes.
 
 ## Planned architecture
 1. Static UI on GitHub Pages (public, no secrets).
