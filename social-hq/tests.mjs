@@ -44,3 +44,15 @@ test('rejects malformed backup structures', () => {
   assert.throws(()=>rules.mergeBackup([], '{bad json'));
   assert.throws(()=>rules.mergeBackup([], {posts:[]}));
 });
+
+test('backup import rejects invalid dates, overlong copy and scheduled items without date', () => {
+  const result=rules.mergeBackup([], {items:[
+    {id:'bad-date',title:'Bad date',platform:'Instagram',status:'draft',date:'not-a-date'},
+    {id:'long-copy',title:'Long copy',platform:'Instagram',status:'draft',copy:'x'.repeat(2201)},
+    {id:'no-date',title:'No schedule date',platform:'YouTube',status:'scheduled'},
+    {id:'valid',title:'Valid draft',platform:'TikTok',status:'draft',copy:'hello'}
+  ]});
+  assert.equal(result.imported,1);
+  assert.equal(result.skipped,3);
+  assert.equal(result.items[0].id,'valid');
+});
