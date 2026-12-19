@@ -25,7 +25,9 @@
     for (const item of payload.items) {
       if (!item || item.id == null || !String(item.title || '').trim() ||
           !Object.prototype.hasOwnProperty.call(LIMITS,item.platform) ||
-          !allowed.has(item.status) || known.has(String(item.id))) { skipped++; continue; }
+          !allowed.has(item.status) || known.has(String(item.id)) ||
+          validatePost(item).length > 0 ||
+          (item.status === 'scheduled' && !item.date)) { skipped++; continue; }
       const safe = {};
       for (const key of ['id','title','platform','date','copy','asset','status','created','updated','lastError']) {
         if (item[key] !== undefined) safe[key] = item[key];
