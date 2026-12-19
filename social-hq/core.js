@@ -19,7 +19,8 @@
     catch { throw new Error('El archivo de copia no contiene JSON válido.'); }
     if (!payload || !Array.isArray(payload.items)) throw new Error('La copia debe contener una lista items.');
     const known = new Set(currentItems.map(x => String(x.id)));
-    const allowed = new Set(['draft','approval','approved','scheduled','published','rejected','failed']);
+    // Import must not assert external publication; only the UI's explicit CEO-confirmed action may do that.
+    const allowed = new Set(['draft','approval','approved','scheduled','rejected','failed']);
     const imported = [];
     let skipped = 0;
     for (const item of payload.items) {
