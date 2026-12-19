@@ -9,6 +9,10 @@ Oficina web 3D alojada en GitHub Pages. No requiere instalar Python, Node.js ni 
 
 Three.js se carga desde jsDelivr; el navegador necesita conexión a internet.
 
+## SOCIAL HQ
+
+Panel editorial para Instagram, TikTok y YouTube: [abrir SOCIAL HQ](https://javi91rivas-netizen.github.io/oficina/social-hq/). El MVP permite crear borradores, calendario, cola y aprobaciones locales. Aún no conecta Drive ni publica en redes; las integraciones requieren OAuth y validación de cuotas. Véase [arquitectura y fases](social-hq/README.md).
+
 ## Publicación
 
 GitHub Actions publica automáticamente cada cambio en `main` mediante el workflow `.github/workflows/deploy.yml`. El repositorio y la web son públicos.
