@@ -134,7 +134,7 @@ for(const r of roomDefs){const g=roomGroups[r.id];for(let x of [-2.7,2.7]){box(g
 // transparent hovering data labels for departments are already on wall panels
 // Interaction and raycasting
 const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let selectedRoom='all',paused=false,selectedAgent=null;const card=document.getElementById('agentcard');
-function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;const waiting=a.state==='meeting'&&a.task.toLowerCase().includes('esperando');document.getElementById('agentState').textContent=a.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':a.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
+function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;const paused=a.task.toUpperCase().includes('PAUSADA');const waiting=a.state==='meeting'&&a.task.toLowerCase().includes('esperando');document.getElementById('agentState').textContent=paused?'⏸ PAUSADA':a.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':a.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
 document.getElementById('closeCard').onclick=()=>card.classList.remove('show');
 renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(clickTargets,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.agent&&!o.userData.roomId)o=o.parent;if(o?.userData.agent)selectAgent(o);else if(o?.userData.roomId)focusRoom(o.userData.roomId)});
 function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(31,32,36);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r&&id==='board'){agentObjects.forEach(g=>{g.visible=g.userData.roomId==='board'});controls.target.set(0,0,0);camera.position.set(15,18,19);controls.update();return}if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+12,17,r.z+15);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
@@ -171,8 +171,9 @@ async function pollLive(url){
   }
   if(selectedAgent){
    document.getElementById('agentTask').textContent=selectedAgent.task;
+   const paused=selectedAgent.task.toUpperCase().includes('PAUSADA');
    const waiting=selectedAgent.state==='meeting'&&selectedAgent.task.toLowerCase().includes('esperando');
-   document.getElementById('agentState').textContent=selectedAgent.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':selectedAgent.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';
+   document.getElementById('agentState').textContent=paused?'⏸ PAUSADA':selectedAgent.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':selectedAgent.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';
    document.getElementById('agentState').style.color=selectedAgent.state==='working'?'#86efac':selectedAgent.state==='meeting'?'#fcd34d':'#cbd5e1';
   }
   eventBox.innerHTML='';
