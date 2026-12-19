@@ -10,7 +10,7 @@ test('requires a title and known channel', () => {
   assert.ok(rules.validatePost({title:'',platform:'Other'}).length >= 2);
 });
 test('accepts valid HTTPS asset and normal post', () => {
-  assert.deepEqual(rules.validatePost({title:'Test',platform:'Instagram',copy:'hello',asset:'https://drive.google.com/file'}), []);
+  assert.equal(rules.validatePost({title:'Test',platform:'Instagram',copy:'hello',asset:'https://drive.google.com/file'}).length, 0);
 });
 test('rejects insecure and malformed asset URLs', () => {
   assert.ok(rules.validatePost({title:'Test',platform:'TikTok',asset:'http://example.com'}).length);
@@ -18,7 +18,7 @@ test('rejects insecure and malformed asset URLs', () => {
 });
 test('enforces platform caption limits', () => {
   assert.ok(rules.validatePost({title:'Test',platform:'Instagram',copy:'x'.repeat(2201)}).length);
-  assert.deepEqual(rules.validatePost({title:'Test',platform:'YouTube',copy:'x'.repeat(5000)}), []);
+  assert.equal(rules.validatePost({title:'Test',platform:'YouTube',copy:'x'.repeat(5000)}).length, 0);
 });
 test('state transitions require CEO approval before scheduling', () => {
   assert.equal(rules.canTransition('draft','approval'), true);
