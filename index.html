@@ -20,6 +20,70 @@
 .modalwrap{position:absolute;inset:0;background:rgba(2,6,23,.68);display:none;align-items:center;justify-content:center;padding:18px}.modalwrap.show{display:flex}.modal{width:min(510px,100%);padding:20px;border-radius:18px}.modal h2{margin:0 0 7px;font-size:17px}.modal p{color:var(--muted);font-size:11px;line-height:1.5}.modal label{display:block;font-size:10px;color:#cbd5e1;margin:13px 0 6px}.modal input{width:100%;border:1px solid var(--line);background:#081122;color:#fff;border-radius:9px;padding:11px;font-size:11px}.modal .row{display:flex;gap:8px;margin-top:14px}.modal button{border:1px solid var(--line);background:#16243b;color:white;padding:9px 12px;border-radius:9px;font-size:10px;cursor:pointer}.modal button.primary{background:#0e7490;border-color:#0891b2}.footnote{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:9px;color:rgba(203,213,225,.65);text-align:center;pointer-events:none;max-width:400px}
 @media(max-width:850px){.metrics{display:none}.side{top:auto;bottom:168px;width:156px;max-height:42vh;overflow:auto}.controls{top:128px}.agentcard{right:12px;bottom:12px;width:220px}.bottom{left:12px;bottom:12px;width:calc(100vw - 250px);min-width:0}.hint{top:96px;width:90%}.footnote{display:none}}
 @media(max-width:560px){.brand{min-width:0;padding:9px 11px}.brandline{font-size:11px}.sub{font-size:8px}.side{left:10px;bottom:145px;width:145px}.bottom{left:10px;bottom:10px;width:calc(100vw - 20px);padding:10px 12px}.event:nth-of-type(n+4){display:none}.agentcard{right:10px;bottom:150px;width:calc(100vw - 180px)}.controls{right:10px;top:130px}.hint{font-size:9px}}
+
+/* ── Becario Media HQ · visual refresh ─────────────────────────── */
+:root{--bg:#edf2f0;--panel:rgba(255,255,255,.94);--line:rgba(28,52,59,.10);--muted:#71818a;--text:#1b3039;--cyan:#16877f;--green:#24966d;--amber:#b88a3d;--red:#d45e68}
+html,body{background:radial-gradient(ellipse at 54% 36%,#f8faf8 0,#eaf0ed 58%,#e0e9e5 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+.brand,.metrics,.side,.bottom,.agentcard,.modal{background:var(--panel);border:1px solid rgba(37,64,69,.09);backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(37,60,62,.09)}
+.brand{padding:13px 16px;border-radius:17px;min-width:254px}
+.brandline{color:#1b3039;font-size:13px;letter-spacing:.085em}
+.brandmark{background:linear-gradient(145deg,#b9ddd1,#3c9c8a);color:#163d3b;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.sub{color:#71818a;font-size:9px;letter-spacing:.14em}
+.livepill{border:1px solid #d5eee3;background:#eff9f3;color:#23784f;font-size:9px;letter-spacing:.07em}
+.dot{background:#39a777;box-shadow:0 0 8px rgba(57,167,119,.45)}
+.metrics{border-radius:16px}
+.metric{border-left:1px solid rgba(37,64,69,.08);min-width:92px;padding:12px 16px}
+.metric b{color:#1c3940;font-size:21px;font-weight:750}
+.metric span{color:#7b8b91;font-size:9px;letter-spacing:.09em}
+.side{top:137px;width:202px;padding:9px;border-radius:17px}
+.sidehead{color:#87969a;font-size:9px;letter-spacing:.14em;padding:8px 10px 10px}
+.roombtn{color:#476069;border-radius:11px;padding:10px;font-size:11px}
+.roombtn:hover,.roombtn.active{background:#edf6f2;border-color:#d6e9e1;color:#1f6259}
+.roomico{background:#e5efeb;color:#337e70}
+.roombtn small{color:#89989a}
+.bottom{left:18px;bottom:18px;width:min(440px,calc(100vw - 36px));padding:14px 16px;border-radius:17px}
+.bottomhead strong{font-size:10px;color:#29434a;letter-spacing:.11em}
+.bottomhead span{font-size:9px;color:#849397}
+.event{border-top:1px solid rgba(37,64,69,.08);font-size:10px;padding:8px 0}
+.eventtime{color:#87969a}
+.eventmsg{color:#3f5960}
+.eventtag{background:#edf7f1;color:#2d815c}
+.agentcard{right:18px;bottom:18px;width:270px;border-radius:17px;padding:15px}
+.avatar{background:linear-gradient(145deg,#d9eae3,#a8d0c2);color:#27584f}
+.agentname{color:#213b42}
+.agentrole{color:#819094}
+.agentstate{color:#2c9368}
+.agenttask{color:#50696e}
+.close{color:#819094}
+.controls{right:18px;top:137px;gap:8px}
+.ctl{background:rgba(255,255,255,.92);border:1px solid rgba(37,64,69,.10);color:#496168;border-radius:11px;padding:10px 13px;font-size:10px;box-shadow:0 5px 16px rgba(37,60,62,.05)}
+.ctl:hover{border-color:#b9dcd0;background:#f6fbf8;color:#236e62}
+.ctl:disabled{opacity:.55;cursor:not-allowed}
+.hint{top:103px;color:#61767a;font-size:9px;letter-spacing:.08em;text-shadow:none;background:rgba(255,255,255,.7);border:1px solid rgba(37,64,69,.07);padding:7px 12px;border-radius:20px}
+.legend{right:18px;bottom:18px;transform:translateY(-158px);font-size:9px;color:#687d7e;background:rgba(255,255,255,.9);padding:9px 11px;border-radius:11px;border:1px solid rgba(37,64,69,.08);box-shadow:0 6px 18px rgba(37,60,62,.05)}
+.modalwrap{background:rgba(24,43,47,.34);backdrop-filter:blur(5px)}
+.modal{background:#fff;border-color:rgba(37,64,69,.10)}
+.modal h2{color:#213b42}
+.modal p{color:#71818a}
+.modal label{color:#476168}
+.modal input{border:1px solid #dbe5e1;background:#f7faf8;color:#213b42}
+.modal button{border:1px solid #dbe5e1;background:#f2f6f4;color:#39565b}
+.modal button.primary{background:#277f72;border-color:#277f72;color:#fff}
+.footnote{color:#7b8d8e;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+@media(max-width:850px){
+ .metrics{display:none}.side{top:auto;bottom:174px;width:164px;max-height:40vh;overflow:auto}
+ .controls{top:135px}.agentcard{right:12px;bottom:12px;width:220px}
+ .bottom{left:12px;bottom:12px;width:calc(100vw - 250px);min-width:0}
+ .hint{top:101px;width:auto;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .footnote{display:none}
+}
+@media(max-width:560px){
+ .brand{min-width:0;padding:9px 11px}.brandline{font-size:11px}.sub{font-size:8px}
+ .side{left:10px;bottom:150px;width:145px}.bottom{left:10px;bottom:10px;width:calc(100vw - 20px);padding:10px 12px}
+ .event:nth-of-type(n+4){display:none}.agentcard{right:10px;bottom:150px;width:calc(100vw - 180px)}
+ .controls{right:10px;top:130px}.hint{font-size:8px;top:99px}
+ .legend{display:none}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -29,7 +93,7 @@
   <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">SALAS DE REUNIÓN · PROYECTOS ACTIVOS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">CONECTANDO CON N8N</span></div></div>
   <div class="metrics"><div class="metric"><b id="agentsNum">3</b><span>Participantes</span></div><div class="metric"><b id="workingNum">0</b><span>En actividad</span></div><div class="metric"><b id="meetNum">0</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">1</b><span>Proyecto activo</span></div></div>
 </div>
-<div class="hint">ARRASTRA PARA GIRAR · RUEDA PARA ZOOM · HAZ CLIC EN UN PARTICIPANTE</div>
+<div class="hint">ARRASTRA PARA EXPLORAR · RUEDA PARA ACERCAR · CLIC EN UN AGENTE PARA VER SU ESTADO</div>
 <nav class="side"><div class="sidehead">PROYECTOS ACTIVOS</div><button class="roombtn active" data-room="all"><span class="roomico">⌂</span><span>Vista general<small>Salas activas</small></span></button><button class="roombtn" data-room="x-content"><span class="roomico">✦</span><span>X Content & Revenue<small>Sala de reuniones</small></span></button></nav>
 <div class="controls"><button class="ctl" id="homeBtn">⌂ Vista inicial</button><button class="ctl" id="pauseBtn">Ⅱ Pausar</button><button class="ctl" id="meetingBtn" disabled title="No hay un calendario conectado">＋ Reunión (sin conectar)</button><button class="ctl" id="connectBtn">⛓ Conectar n8n</button></div>
 <div class="bottom"><div class="bottomhead"><strong>ACTIVIDAD DE LA OFICINA</strong><span id="activityStatus">CONECTANDO CON N8N…</span></div><div id="events"><div class="event"><span class="eventtime">—</span><span class="eventmsg">Esperando el primer estado real de n8n…</span><span class="eventtag">conectando</span></div></div></div>
@@ -43,28 +107,28 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const canvas=document.getElementById('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1020);scene.fog=new THREE.Fog(0x0b1020,36,75);
-const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,150);camera.position.set(18,18,22);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=11;controls.maxDistance=42;
-scene.add(new THREE.HemisphereLight(0xbdd7ff,0x263044,2.1));const sun=new THREE.DirectionalLight(0xfff0d7,3.2);sun.position.set(-14,28,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
-const mats={floor:new THREE.MeshStandardMaterial({color:0x26374d,roughness:.88}),wall:new THREE.MeshStandardMaterial({color:0x9db5c9,roughness:.36,transparent:true,opacity:.38}),white:new THREE.MeshStandardMaterial({color:0xe9f2fb,roughness:.7}),dark:new THREE.MeshStandardMaterial({color:0x1e293b,roughness:.8}),wood:new THREE.MeshStandardMaterial({color:0x9b6b46,roughness:.78}),glass:new THREE.MeshPhysicalMaterial({color:0x7dd3fc,transparent:true,opacity:.16,roughness:.15,metalness:.1}),green:new THREE.MeshStandardMaterial({color:0x2b8a64}),plant:new THREE.MeshStandardMaterial({color:0x26845d}),black:new THREE.MeshStandardMaterial({color:0x111827,roughness:.25}),screen:new THREE.MeshStandardMaterial({color:0x0b1c2b,emissive:0x0e7490,emissiveIntensity:.65}),gold:new THREE.MeshStandardMaterial({color:0xd6a83f,metalness:.65,roughness:.26}),blue:new THREE.MeshStandardMaterial({color:0x3b82f6}),purple:new THREE.MeshStandardMaterial({color:0x8b5cf6}),red:new THREE.MeshStandardMaterial({color:0xef4444})};
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0ed);scene.fog=new THREE.Fog(0xeaf0ed,36,75);
+const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,150);camera.position.set(14,12,16);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=9;controls.maxDistance=30;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9aa9a2,2.3));const sun=new THREE.DirectionalLight(0xfff8ea,3.0);sun.position.set(-14,28,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
+const mats={floor:new THREE.MeshStandardMaterial({color:0xe8eeea,roughness:.9}),wall:new THREE.MeshStandardMaterial({color:0xf5f8f6,roughness:.34,transparent:true,opacity:.56}),white:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7}),dark:new THREE.MeshStandardMaterial({color:0x344c50,roughness:.8}),wood:new THREE.MeshStandardMaterial({color:0xa77b53,roughness:.76}),glass:new THREE.MeshPhysicalMaterial({color:0xb8ded8,transparent:true,opacity:.25,roughness:.15,metalness:.08}),green:new THREE.MeshStandardMaterial({color:0x3c8c70}),plant:new THREE.MeshStandardMaterial({color:0x43866b}),black:new THREE.MeshStandardMaterial({color:0x263b40,roughness:.25}),screen:new THREE.MeshStandardMaterial({color:0x143b43,emissive:0x145e58,emissiveIntensity:.48}),gold:new THREE.MeshStandardMaterial({color:0xb8a078,metalness:.35,roughness:.42}),blue:new THREE.MeshStandardMaterial({color:0x547b78}),purple:new THREE.MeshStandardMaterial({color:0x8b9b93}),red:new THREE.MeshStandardMaterial({color:0xb87970})};
 const root=new THREE.Group();scene.add(root);
 const box=(parent,w,h,d,mat,x,y,z,cast=true,receive=true)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;parent.add(m);return m};
 const cyl=(parent,r1,r2,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
 const sphere=(parent,r,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m};
 // One compact campus: meeting rooms exist only for projects whose workflows are active.
-box(root,18,.65,15,mats.dark,0,-.55,0);box(root,17.2,.16,14.2,mats.floor,0,-.12,0);
-const grid=new THREE.GridHelper(20,20,0x38516d,0x26374d);grid.position.y=-.19;root.add(grid);
-box(root,17.8,.26,.18,mats.gold,0,-.25,-7.2,false);box(root,17.8,.26,.18,mats.gold,0,-.25,7.2,false);box(root,.18,.26,14.4,mats.gold,-8.4,-.25,0,false);box(root,.18,.26,14.4,mats.gold,8.4,-.25,0,false);
-for(let i=0;i<6;i++){const x=-7.5+i*3;for(const z of [-6.5,6.5]){cyl(root,.42,.55,.18,mats.wood,x,0,z);cyl(root,.12,.17,.95,mats.wood,x,.52,z);sphere(root,.48,mats.plant,x,1.25,z)}}
+box(root,12,.48,12,mats.dark,0,-.42,0);box(root,11.5,.14,11.5,mats.floor,0,-.12,0);
+const grid=new THREE.GridHelper(12,12,0xc0d0c8,0xd4ded8);grid.position.y=-.19;root.add(grid);
+box(root,11.7,.16,.12,mats.gold,0,-.25,-5.75,false);box(root,11.7,.16,.12,mats.gold,0,-.25,5.75,false);box(root,.12,.16,11.7,mats.gold,-5.75,-.25,0,false);box(root,.12,.16,11.7,mats.gold,5.75,-.25,0,false);
+for(let i=0;i<4;i++){const x=-4.5+i*3;for(const z of [-5.05,5.05]){cyl(root,.34,.43,.16,mats.wood,x,0,z);cyl(root,.10,.14,.72,mats.wood,x,.40,z);sphere(root,.40,mats.plant,x,.94,z)}}
 const roomDefs=[
-{id:'x-content',name:'X CONTENT & REVENUE DESK',sub:'SALA DE REUNIONES · PROYECTO ACTIVO',x:0,z:0,color:0x22d3ee,emoji:'✦'}
+{id:'x-content',name:'X CONTENT & REVENUE DESK',sub:'SALA DE REUNIONES · PROYECTO ACTIVO',x:0,z:0,color:0x2d8e82,emoji:'✦'}
 ];
 const roomGroups={};const clickTargets=[];
 function textSprite(text,color='#eaf4ff',width=512){const c=document.createElement('canvas');c.width=width;c.height=100;const ctx=c.getContext('2d');ctx.clearRect(0,0,width,100);ctx.fillStyle='rgba(8,15,28,.76)';ctx.beginPath();ctx.roundRect(5,9,width-10,82,16);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=color;ctx.font='800 29px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,width/2,50);const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(4.5,.9,1);return sp}
 function room(id,name,sub,x,z,color){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);roomGroups[id]=g;
 const accent=new THREE.MeshStandardMaterial({color,roughness:.45,emissive:color,emissiveIntensity:.12});
-box(g,7.6,.18,7.1,new THREE.MeshStandardMaterial({color:0x33465c,roughness:.86}),0,.04,0);
+box(g,7.6,.18,7.1,new THREE.MeshStandardMaterial({color:0xdce6e0,roughness:.88}),0,.04,0);
 // perimeter walls with entrance gap facing corridor
 box(g,7.6,2.2,.16,accent,0,1.15,-3.53,false);box(g,.16,2.2,7.1,accent,-3.8,1.15,0,false);box(g,.16,2.2,7.1,accent,3.8,1.15,0,false);
 box(g,2.8,2.2,.14,mats.wall,-2.4,1.15,3.5,false);box(g,2.8,2.2,.14,mats.wall,2.4,1.15,3.5,false);
@@ -91,7 +155,7 @@ roomDefs.forEach(r=>{
  chair(g,-2.15,-.15);chair(g,2.15,-.15);chair(g,0,-2.25);chair(g,0,2.25);
  plant(g,-3,-2.5);
 });
-const sign=textSprite('ACTIVE PROJECT · TEAM MEETING','#67e8f9',650);sign.scale.set(3.9,.65,1);sign.position.set(0,3.25,0);root.add(sign);
+const sign=textSprite('ACTIVE PROJECT · TEAM MEETING','#347e72',650);sign.scale.set(3.2,.52,1);sign.position.set(0,3.0,0);root.add(sign);
 // Human agent models
 const agents=[
 {id:'ia-editor',name:'Nora',role:'Editora de IA',room:'x-content',emoji:'👩🏻‍💻',task:'Esperando la próxima ejecución real del proyecto.',state:'idle',color:0x0891b2},
@@ -115,7 +179,7 @@ const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let selectedRoom
 function selectAgent(obj){const a=obj.userData.agent;if(!a)return;selectedAgent=a;document.getElementById('agentName').textContent=a.name;document.getElementById('agentRole').textContent=a.role;document.getElementById('agentEmoji').textContent=a.emoji;document.getElementById('agentTask').textContent=a.task;const paused=a.task.toUpperCase().includes('PAUSADA');const waiting=a.state==='meeting'&&a.task.toLowerCase().includes('esperando');document.getElementById('agentState').textContent=paused?'⏸ PAUSADA':a.state==='working'?'● TRABAJANDO':waiting?'● ESPERANDO APROBACIÓN':a.state==='meeting'?'● EN REUNIÓN':'○ SIN TAREA ACTIVA';document.getElementById('agentState').style.color=a.state==='working'?'#86efac':a.state==='meeting'?'#fcd34d':'#cbd5e1';card.classList.add('show')}
 document.getElementById('closeCard').onclick=()=>card.classList.remove('show');
 renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(clickTargets,true);if(!hits.length)return;let o=hits[0].object;while(o&&!o.userData.agent&&!o.userData.roomId)o=o.parent;if(o?.userData.agent)selectAgent(o);else if(o?.userData.roomId)focusRoom(o.userData.roomId)});
-function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(18,18,22);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+10,13,r.z+12);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
+function focusRoom(id){selectedRoom=id;document.querySelectorAll('.roombtn').forEach(b=>b.classList.toggle('active',b.dataset.room===id));if(id==='all'){controls.target.set(0,0,0);camera.position.set(14,12,16);controls.update();return}const r=roomDefs.find(x=>x.id===id);if(!r)return;controls.target.set(r.x,0,r.z);camera.position.set(r.x+8,10,r.z+10);controls.update();agentObjects.forEach(g=>{g.visible=g.userData.roomId===id})}
 document.querySelectorAll('.roombtn').forEach(b=>b.addEventListener('click',()=>{agentObjects.forEach(g=>g.visible=true);focusRoom(b.dataset.room)}));
 document.getElementById('homeBtn').onclick=()=>{agentObjects.forEach(g=>g.visible=true);focusRoom('all')};
 document.getElementById('pauseBtn').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Reanudar':'Ⅱ Pausar'};
