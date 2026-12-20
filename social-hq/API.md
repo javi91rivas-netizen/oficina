@@ -33,6 +33,13 @@ The GET list and POST routes use the shared base path. n8n generated a distinct 
 - DELETE is reversible at the data level by setting `archived=false`; no hard deletion is performed.
 - The list route excludes archived rows and retains older rows with an empty archive flag.
 
+## GET-by-ID response handling
+
+- GET `/social-hq/posts/:post_id` now uses an explicit response node.
+- Existing record: returns JSON record with HTTP 200.
+- Unknown `post_id`: returns `{"error":"post_not_found","message":"No editorial post exists with the requested post_id."}` with HTTP 404.
+- Manual executions 888 (unknown ID → 404) and 889 (existing archived smoke-test row → 200) both completed successfully on the inactive workflow draft. These tests do not validate production authentication or a live webhook.
+
 ## Manual smoke tests
 
 Executed against the n8n draft on 2026-12-20 (not through the production webhook):
