@@ -10,6 +10,18 @@ The frontend is public. Any API key, bearer token, basic-auth password, OAuth cl
 
 The existing n8n workflow remains inactive. The existing Header Auth credential remains unchanged. Its header name has been visually confirmed as `X-Api-Key`; its value must remain secret.
 
+## Existing infrastructure review
+
+The existing `Becario HQ — Live Status API` workflow is active and exposes an unauthenticated GET endpoint restricted by CORS to the GitHub Pages origin. Its workflow reads n8n workflow/execution metadata and an office Data Table, then runs a sanitizing Code node before returning a read-only snapshot.
+
+This is a useful precedent for narrowly scoped public read-only status data, but it is **not** a secure write proxy for SOCIAL HQ:
+- It has no user authentication.
+- It is designed to return a sanitized office snapshot, not accept editorial mutations.
+- Reusing it as an unrestricted proxy or adding POST/PUT/DELETE to it would materially expand its attack surface.
+- CORS does not prevent non-browser clients from calling a public endpoint.
+
+No already-verified private server-side runtime with safe secret storage and a user-authentication mechanism has been identified in the currently inspected GitHub/n8n resources. Therefore shared CRUD remains blocked pending proof of such a runtime. This is an explicit security gate, not a claim that a proxy has been deployed.
+
 ## Why not connect the browser directly?
 
 A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscation, minification, environment variables compiled into a static bundle, and CORS allowlists do not solve this problem. A public client can inspect its own requests and assets.
@@ -38,6 +50,7 @@ A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscat
 
 - [ ] Server-side runtime is already available and has zero incremental cost, or the CEO separately approves an alternative.
 - [ ] Secret storage and runtime access are verified without revealing the secret.
+- [ ] User authentication is verified; no shared static secret is shipped to the browser.
 - [ ] Authenticated positive and negative tests pass.
 - [ ] CORS preflight and origin tests pass.
 - [ ] CRUD tests pass against the real webhook.
@@ -53,6 +66,7 @@ A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscat
 - API draft routes: POST, GET list, GET by ID, PUT and soft DELETE/archive.
 - Existing manual n8n executions test workflow logic, not authenticated production webhook access.
 - Public frontend still uses browser-local `localStorage`.
+- The separate public Live Status API is read-only and is not being repurposed as a CRUD proxy.
 - Metricool and existing social channels remain untouched.
 
 ## Explicit non-goals
