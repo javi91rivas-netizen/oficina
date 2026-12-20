@@ -7,8 +7,10 @@ Updated: 2026-12-20
 - n8n workflow: `SOCIAL HQ Editorial API`
 - Workflow ID: `DXHHUtEMbI2mPFwo`
 - Data Table: `social_hq_posts` (`WYxZmRwjySewuFeD`)
-- Workflow remains **inactive**. Do not publish or activate until the existing Header Auth credential is verified.
+- Live workflow is **published and active**. n8n reports all six webhook triggers as activated.
+- Every route uses the existing `Header Auth account` credential. Its secret has not been read, changed or copied.
 - No credential values, tokens or secrets are stored in this repository.
+- Active trigger metadata and a successful authenticated external request are different facts: production authentication has not yet been independently smoke-tested.
 
 ## Implemented routes
 
@@ -19,8 +21,7 @@ Updated: 2026-12-20
 | GET | `/social-hq/posts/:post_id` | Reads one row by `post_id`. |
 | PUT | `/social-hq/posts/:post_id` | Full update of title, platform, caption and asset URL. Requires all editable fields. |
 | DELETE | `/social-hq/posts/:post_id` | Soft archive: sets `archived=true`; does not delete the record. |
-
-The GET list and POST routes use the shared base path. n8n generated a distinct webhook ID prefix for the single-record GET/PUT/DELETE route; use the production URLs shown in the n8n editor after activation.
+| GET | `/social-hq/drive/assets` | Lists files in the existing SOCIAL HQ Drive assets folder. |
 
 ## Validation and data safety
 
@@ -29,15 +30,15 @@ The GET list and POST routes use the shared base path. n8n generated a distinct 
 - Caption limit currently applied: 2,200 characters except YouTube (5,000). Recheck against current official platform rules before any production publishing.
 - Non-empty asset URLs must use HTTPS.
 - POST accepts only `draft`; approval and scheduling are not exposed through this API.
-- Duplicate POST retries with the same `idempotency_key` upsert the same row.
+- Duplicate POST retries with the same `idempotency_key` upsert the same row. This is not yet proven safe against a duplicate request after the row has moved to an approved or scheduled state; test and harden that transition before relying on retries in production.
 - DELETE is reversible at the data level by setting `archived=false`; no hard deletion is performed.
 - The list route excludes archived rows and retains older rows with an empty archive flag.
 
-## Manual smoke tests
+## Recorded manual smoke tests
 
-Executed against the n8n draft on 2026-12-20 (not through the production webhook):
+The following executions were previously recorded against the n8n draft on 2026-12-20, not through authenticated production HTTP:
 
-| Execution | Route | Result |
+| Execution | Route | Recorded result |
 |---|---|---|
 | 878 | POST create | success; created test row ID 1 |
 | 879 | GET list | success; returned the test row |
@@ -52,13 +53,14 @@ The smoke-test row uses post ID `__social_hq_smoke_20261220` and remains archive
 
 ## Release blocker
 
-The n8n trigger metadata currently reports the required Header Auth header name as `=X-Api-Key`. This must be verified and corrected in the existing credential configuration before publication. The credential secret was not read or changed. Manual workflow executions do **not** prove that the production webhook accepts the intended authentication header.
+The workflow is live and its six triggers are activated, so the earlier instruction saying it was inactive was inaccurate. The existing Header Auth credential is assigned to every trigger. The prior UI error was HTTP 403, but that response alone does not establish whether the cause was authentication, IP restrictions, preflight/CORS handling or another access control. Do not change or replace the credential based on that status alone.
 
-Do not activate this workflow, connect the public UI to it, or publish social content until the credential header is confirmed and an authenticated test request is successful.
+A successful authenticated external request has not yet been demonstrated. Do not connect the public UI to the API, or publish social content, until the correct request path and header have been tested without exposing the secret.
 
 ## Next implementation
 
-1. Verify Header Auth header name in n8n without exposing or replacing its secret.
-2. Add explicit not-found handling and API error responses.
-3. Connect the public UI to this shared API only after authentication and CORS tests pass.
-4. Add approval/scheduling operations with an auditable CEO approval gate.
+1. Perform an authenticated external smoke test using the existing credential without revealing its value.
+2. Diagnose the HTTP 403 from response headers and n8n execution evidence; distinguish IP allowlist, auth and browser preflight.
+3. Harden POST idempotency so a retry cannot reset a non-draft record.
+4. Connect the public UI to shared persistence only after authentication and CORS tests pass.
+5. Add approval/scheduling operations with an auditable CEO approval gate.
