@@ -1,0 +1,31 @@
+name: SOCIAL HQ tests
+
+on:
+  pull_request:
+    paths:
+      - "social-hq/**"
+      - ".github/workflows/social-hq-tests.yml"
+  push:
+    branches:
+      - main
+      - "feat/social-hq-*"
+    paths:
+      - "social-hq/**"
+      - ".github/workflows/social-hq-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    name: Node.js validation tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run SOCIAL HQ tests
+        run: node --test social-hq/tests.mjs
