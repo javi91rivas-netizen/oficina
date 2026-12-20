@@ -49,3 +49,28 @@ test('public frontend contains no social publishing endpoint or OAuth secret lit
   assert.doesNotMatch(html, /client_secret|refresh_token|access_token\s*=/i);
   assert.match(readme, /Credentials are never part of ContentItem/);
 });
+
+const api = await readFile(new URL('./API.md', import.meta.url), 'utf8');
+
+test('editorial API documentation covers every implemented CRUD route', () => {
+  for (const route of ['POST | `/social-hq/posts`', 'GET | `/social-hq/posts`', 'GET | `/social-hq/posts/:post_id`', 'PUT | `/social-hq/posts/:post_id`', 'DELETE | `/social-hq/posts/:post_id`']) {
+    assert.ok(api.includes(route), `Missing documented route: ${route}`);
+  }
+});
+
+test('editorial API remains gated until authentication is verified', () => {
+  assert.match(api, /workflow remains \*\*inactive\*\*/i);
+  assert.match(api, /Do not activate this workflow/i);
+  assert.match(api, /credential secret was not read or changed/i);
+});
+
+test('API documentation records idempotency and reversible archive behaviour', () => {
+  assert.match(api, /idempotency_key/);
+  assert.match(api, /Soft archive/i);
+  assert.match(api, /no hard deletion/i);
+});
+
+test('API documentation distinguishes manual smoke tests from production verification', () => {
+  assert.match(api, /not through the production webhook/i);
+  assert.match(api, /Manual workflow executions do \*\*not\*\* prove/i);
+});
