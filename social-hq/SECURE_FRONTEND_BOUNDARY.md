@@ -1,0 +1,60 @@
+# SOCIAL HQ — Secure frontend/API boundary
+
+Status: proposed architecture decision (2026-12-20)
+
+## Decision
+
+Keep the public GitHub Pages frontend disconnected from the authenticated n8n Editorial API until a private server-side boundary is available and tested.
+
+The frontend is public. Any API key, bearer token, basic-auth password, OAuth client secret, or reusable signing secret embedded in HTML, JavaScript, build output, query strings, or browser storage must be treated as disclosed. CORS is not authentication and does not make a public secret safe.
+
+The existing n8n workflow remains inactive. The existing Header Auth credential remains unchanged. Its header name has been visually confirmed as `X-Api-Key`; its value must remain secret.
+
+## Why not connect the browser directly?
+
+A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscation, minification, environment variables compiled into a static bundle, and CORS allowlists do not solve this problem. A public client can inspect its own requests and assets.
+
+## Zero-incremental-cost implementation path
+
+1. Preserve the current local-only UI and export/import capability as the safe fallback.
+2. Identify a server-side runtime already included in the user's existing, zero-incremental-cost resources. It must keep the n8n key server-side and expose only narrowly scoped operations.
+3. If no such runtime is available, do not pretend a secure proxy exists. Keep shared persistence blocked rather than introducing an unapproved external service or paid plan.
+4. Before connecting the UI, require an authenticated integration test for list/create/update/archive, explicit 401/403 handling, CORS restricted to the GitHub Pages origin, input validation, rate limiting where supported, and audit logging without secrets.
+5. Only then connect calendar, library, queue and approval views to shared persistence.
+
+## Required server-side controls
+
+- Store the n8n key only in server-side secret storage.
+- Never return the key to the browser or include it in logs.
+- Allowlist the exact API methods and paths; do not build an open proxy.
+- Validate request bodies and enforce maximum lengths and HTTPS asset URLs.
+- Keep approval transitions explicit and auditable.
+- Deny publication and social-platform adapter operations by default.
+- Apply request size limits, rate limits and safe error responses.
+- Restrict CORS to `https://javi91rivas-netizen.github.io`; remember that CORS is supplementary, not access control.
+- Use TLS for all traffic.
+
+## Release gates
+
+- [ ] Server-side runtime is already available and has zero incremental cost, or the CEO separately approves an alternative.
+- [ ] Secret storage and runtime access are verified without revealing the secret.
+- [ ] Authenticated positive and negative tests pass.
+- [ ] CORS preflight and origin tests pass.
+- [ ] CRUD tests pass against the real webhook.
+- [ ] Frontend bundle and browser storage contain no API key or reusable credential.
+- [ ] Audit trail records actor, operation, timestamp and outcome without secret material.
+- [ ] CEO explicitly approves activating the API workflow.
+- [ ] CEO explicitly approves any future social publishing integration.
+
+## Current state
+
+- n8n workflow: `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`), inactive.
+- Existing Header Auth credential: `Header Auth account`; header name visually confirmed as `X-Api-Key`; secret not read or changed.
+- API draft routes: POST, GET list, GET by ID, PUT and soft DELETE/archive.
+- Existing manual n8n executions test workflow logic, not authenticated production webhook access.
+- Public frontend still uses browser-local `localStorage`.
+- Metricool and existing social channels remain untouched.
+
+## Explicit non-goals
+
+This decision does not activate the workflow, change credentials, add a new paid service, connect OAuth, publish content, or replace Metricool.
