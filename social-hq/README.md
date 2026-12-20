@@ -1,50 +1,43 @@
 # SOCIAL HQ — BECARIO MEDIA
 
-MVP 0.1: panel editorial local-first integrado como ruta estática en la oficina HQ.
+MVP 0.2: editorial UI plus a shared n8n Data Table API. This is not yet a Metricool replacement.
 
 ## CEO decisions
-- Publication policy: CEO approval required before a post can enter the local scheduled queue.
-- Storage target: Google Drive (not connected yet).
-- Automation: high, bounded by free-tier quotas and official platform rules.
 - Incremental budget: EUR 0.
-- Analytics: all metrics legitimately available through official APIs.
+- Keep Metricool and existing social channels untouched until acceptance tests and a controlled publication test pass, followed by explicit CEO authorization.
+- Never publish or auto-approve content without explicit CEO approval.
+- Use only existing GitHub, n8n and Google Drive resources; no new paid tools or plan changes.
 
 ## Current implementation
-- Responsive dashboard, editorial calendar, content metadata library, queue and approval workflow.
-- Browser-local persistence (localStorage) and JSON backup export.
-- Explicit pending integration states for Drive, Instagram, TikTok and YouTube.
-- No publishing, OAuth, external API calls, upload, or external messages.
+- Responsive dashboard, editorial calendar, content metadata library, queue and local approval workflow.
+- Frontend persistence is still browser-local (`localStorage`); it is not yet connected to the shared n8n API.
+- Existing n8n Data Table `social_hq_posts` is the shared persistence target.
+- n8n workflow `SOCIAL HQ Editorial API` now contains POST create/upsert, GET list, GET by ID, PUT full update and DELETE soft-archive routes.
+- API routes have been manually smoke-tested against the inactive n8n workflow. Manual tests do not prove production webhook authentication.
 - Analytics show unavailable markers, never fabricated numbers.
-- Manual "published / verified" action only records the CEO's confirmation after an external post; it does not publish.
+- No live publishing, OAuth connection or external social API call is enabled.
 
-## Planned architecture
-1. Static UI on GitHub Pages (public, no secrets).
-2. Existing n8n Cloud instance as orchestration layer only if existing plan/quotas allow; never place credentials in the public frontend.
-3. Private OAuth/token handling via an approved secure backend/secret store. Evaluate existing n8n credential storage first.
-4. Google Drive dedicated folder as source of truth for media; store metadata and file IDs, not video binaries, in the app database.
-5. Official platform APIs:
-   - Instagram Graph API for eligible professional accounts and permitted publishing/insights.
-   - YouTube Data API for upload/scheduling and available analytics.
-   - TikTok Content Posting API only after eligibility, app review/audit and account permissions are confirmed. If Direct Post is not available, retain assisted/manual handoff.
-6. Persistent store: reuse an existing approved data store if possible. Do not add a paid database. LocalStorage is MVP-only and browser-specific.
+## API and data model
+See [SOCIAL HQ Editorial API contract and test record](API.md).
 
-## Data model (logical)
-ContentItem: id, title, platform, copy, assetUrl, driveFileId, scheduledAt, status, approvalBy, approvedAt, publishedAt, externalPostId, createdAt, updatedAt.
-Statuses: draft -> approval -> approved -> scheduled -> published (verified); rejection returns to draft/rejected.
-Credentials are never part of ContentItem and never exposed to the public frontend.
+The n8n table stores post ID, title, platform, caption, lifecycle status, scheduling time, asset URL, last error, attempt count, idempotency key, approval metadata, platform post ID, publication time, timestamps and an archive flag.
+
+Current POST accepts drafts only. PUT updates the complete editable content record. DELETE is a soft archive and preserves the row. Duplicate POST requests with the same `idempotency_key` update the same row.
 
 ## Security / release gates
+- The n8n workflow remains inactive pending verification of the existing Header Auth credential. Trigger metadata currently reports the header name as `=X-Api-Key`; do not activate until this is confirmed/corrected without exposing or replacing the secret.
 - Do not commit access tokens, client secrets, refresh tokens, passwords or private media.
+- GitHub Pages is public; do not treat CORS as authentication or put credentials in the frontend.
 - OAuth callback and token exchange must be server-side.
 - Apply least-privilege scopes and explicit account consent.
-- Publishing remains disabled until per-platform authorization, quotas, formats, and test posts are verified.
-- Never auto-approve or publish content. The CEO approval requirement is enforced in the workflow.
-- Check actual free-tier quotas before adding any cloud service.
-- GitHub Pages is public; do not treat CORS as authentication.
+- Publishing remains disabled until per-platform authorization, quotas, formats and test posts are verified.
+- TikTok Direct Post remains subject to app eligibility, audit and platform policy; use assisted/manual handoff if required.
 
-## Next implementation stages
-A. Add secure navigation from the HQ landing page.
-B. Confirm the dedicated Drive folder and authorize the connector.
-C. Inspect existing n8n workflows/quotas; design private webhook contracts.
-D. Register and authorize Meta, TikTok and Google apps; test read-only account status first.
-E. Add real metrics and publishing only after approval gates are tested.
+## Remaining acceptance work
+1. Verify Header Auth and perform authenticated production-style webhook tests while the workflow remains inactive until safe.
+2. Connect the frontend to shared n8n persistence and remove the editorial use of localStorage.
+3. Add explicit not-found/error responses and complete lifecycle approval/scheduling operations.
+4. Integrate the existing Google Drive account/folder without exposing private media publicly.
+5. Build separate Instagram, TikTok and YouTube adapters and verify official API permissions.
+6. Add official metrics, queue retry rules and operational logs.
+7. Run a controlled multichannel publication test, then request explicit CEO authorization before changing over from Metricool.
