@@ -1,0 +1,25 @@
+name: SOCIAL HQ safety regression tests
+
+on:
+  push:
+    paths:
+      - 'social-hq/**'
+      - '.github/workflows/social-hq-tests.yml'
+  pull_request:
+    paths:
+      - 'social-hq/**'
+      - '.github/workflows/social-hq-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run SOCIAL HQ regression tests
+        run: node --test social-hq/social-hq.test.mjs
