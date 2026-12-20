@@ -36,7 +36,7 @@ Updated: 2026-12-20
 
 ## Recorded manual smoke tests
 
-The following executions were previously recorded against the n8n draft on 2026-12-20, not through authenticated production HTTP:
+The following executions were previously recorded against the n8n draft on 2026-12-20, not through authenticated production HTTP. These draft executions do **not** prove that the live external HTTP authentication path works:
 
 | Execution | Route | Recorded result |
 |---|---|---|
