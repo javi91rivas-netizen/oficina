@@ -22,6 +22,10 @@ This is a useful precedent for narrowly scoped public read-only status data, but
 
 No already-verified private server-side runtime with safe secret storage and a user-authentication mechanism has been identified in the currently inspected GitHub/n8n resources. Therefore shared CRUD remains blocked pending proof of such a runtime. This is an explicit security gate, not a claim that a proxy has been deployed.
 
+## Existing Google Drive credential
+
+An existing n8n credential named `Google Drive account` is present in the personal project. This is useful for server-side n8n workflows that access Drive, but its presence does not provide a private web runtime, user authentication, or a safe browser-to-n8n session. Do not expose or reuse its OAuth tokens in GitHub Pages. Any Drive integration should execute inside a trusted server-side workflow and return only the minimum metadata the UI needs. The current credential's connection health and folder permissions have not been tested as part of this review.
+
 ## Why not connect the browser directly?
 
 A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscation, minification, environment variables compiled into a static bundle, and CORS allowlists do not solve this problem. A public client can inspect its own requests and assets.
@@ -67,6 +71,7 @@ A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscat
 - Existing manual n8n executions test workflow logic, not authenticated production webhook access.
 - Public frontend still uses browser-local `localStorage`.
 - The separate public Live Status API is read-only and is not being repurposed as a CRUD proxy.
+- An existing Google Drive OAuth credential is available to n8n; it has not been exposed to the frontend or validated for this project.
 - Metricool and existing social channels remain untouched.
 
 ## Explicit non-goals
