@@ -16,9 +16,9 @@ Updated: 2026-12-20
 |---|---|---|
 | POST | `/social-hq/posts` | Validates and idempotently upserts a draft using `idempotency_key`. |
 | GET | `/social-hq/posts` | Lists non-archived rows, including legacy rows whose `archived` value is empty. |
-| GET | `/social-hq/posts/:post_id` | Reads one row by `post_id`. |
-| PUT | `/social-hq/posts/:post_id` | Full update of title, platform, caption and asset URL. Requires all editable fields. |
-| DELETE | `/social-hq/posts/:post_id` | Soft archive: sets `archived=true`; does not delete the record. |
+| GET | `/social-hq/posts/:post_id` | Reads one row by `post_id`; explicit 404 if missing. |
+| PUT | `/social-hq/posts/:post_id` | Full update of title, platform, caption and asset URL; explicit 404 if missing. Requires all editable fields. |
+| DELETE | `/social-hq/posts/:post_id` | Soft archive: sets `archived=true`; explicit 404 if missing. Does not delete the record. |
 
 The GET list and POST routes use the shared base path. n8n generated a distinct webhook ID prefix for the single-record GET/PUT/DELETE route; use the production URLs shown in the n8n editor after activation.
 
@@ -32,6 +32,15 @@ The GET list and POST routes use the shared base path. n8n generated a distinct 
 - Duplicate POST retries with the same `idempotency_key` upsert the same row.
 - DELETE is reversible at the data level by setting `archived=false`; no hard deletion is performed.
 - The list route excludes archived rows and retains older rows with an empty archive flag.
+
+## Explicit single-record response handling
+
+GET, PUT and DELETE-by-ID use explicit response nodes and normalize the HTTP response:
+- Existing record: HTTP 200 with the JSON record (DELETE returns `post_id`, `archived=true` and `updated_at`).
+- Unknown `post_id`: HTTP 404 with `{"error":"post_not_found","message":"No editorial post exists with the requested post_id."}`.
+- The response nodes use the status code produced by their preceding response-builder nodes.
+
+Manual executions 888 (GET unknown ID → 404) and 889 (GET existing archived smoke-test row → 200) passed. Executions 890/892 (PUT/DELETE existing row → 200) and 891/893 (PUT/DELETE unknown ID → 404) also passed. These are manual draft executions, not authenticated production webhook tests.
 
 ## Manual smoke tests
 
@@ -47,6 +56,12 @@ Executed against the n8n draft on 2026-12-20 (not through the production webhook
 | 883 | GET list after archive | success; archived test row excluded |
 | 884 | POST same idempotency key | success; reused row ID 1 rather than creating a duplicate |
 | 885 | DELETE archive again | success; test row left archived |
+| 888 | GET unknown ID | success; response builder produced HTTP 404 |
+| 889 | GET existing ID | success; response builder produced HTTP 200 |
+| 890 | PUT existing ID | success; response builder produced HTTP 200 |
+| 891 | PUT unknown ID | success; response builder produced HTTP 404 |
+| 892 | DELETE existing ID | success; response builder produced HTTP 200 |
+| 893 | DELETE unknown ID | success; response builder produced HTTP 404 |
 
 The smoke-test row uses post ID `__social_hq_smoke_20261220` and remains archived so it is excluded from the live editorial list.
 
@@ -58,7 +73,7 @@ Do not activate this workflow, connect the public UI to it, or publish social co
 
 ## Next implementation
 
-1. Verify Header Auth header name in n8n without exposing or replacing its secret.
-2. Add explicit not-found handling and API error responses.
-3. Connect the public UI to this shared API only after authentication and CORS tests pass.
+1. Verify the existing Header Auth header name in n8n without exposing or replacing its secret.
+2. Test the authenticated production webhook and CORS behaviour while keeping activation and external publishing gated.
+3. Connect the public UI to this shared API only after the security checks pass.
 4. Add approval/scheduling operations with an auditable CEO approval gate.
