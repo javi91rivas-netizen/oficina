@@ -31,6 +31,6 @@ assert.ok(schema.properties.status.enum.includes('blocked'));
 assert.ok(schema.properties.status.enum.includes('completed'));
 assert.match(policy, /Mandatory CEO approval/);
 assert.match(policy, /Zero incremental budget/);
-assert.ok(policy.includes('does **not** mean that these workers are already deployed'), 'Deployment disclaimer must be present');
+assert.ok(policy.includes('The registry is a configuration artefact'), 'Registry must clearly distinguish configuration from deployed workers');
 
 console.log(`Agent OS foundation valid: ${registry.agents.length} roles, task contract and autonomy policy.`);
