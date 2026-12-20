@@ -56,21 +56,25 @@ test('editorial API documentation covers every implemented CRUD route', () => {
   for (const route of ['POST | `/social-hq/posts`', 'GET | `/social-hq/posts`', 'GET | `/social-hq/posts/:post_id`', 'PUT | `/social-hq/posts/:post_id`', 'DELETE | `/social-hq/posts/:post_id`']) {
     assert.ok(api.includes(route), `Missing documented route: ${route}`);
   }
+  assert.ok(api.includes('GET | `/social-hq/drive/assets`'));
 });
 
-test('editorial API remains gated until authentication is verified', () => {
-  assert.match(api, /workflow remains \*\*inactive\*\*/i);
-  assert.match(api, /Do not activate this workflow/i);
-  assert.match(api, /credential secret was not read or changed/i);
+test('API documentation matches the observed live webhook state without exposing secrets', () => {
+  assert.match(api, /published and active/i);
+  assert.match(api, /six webhook triggers as activated/i);
+  assert.match(api, /secret has not been read, changed or copied/i);
+  assert.match(api, /authenticated external request has not yet been demonstrated/i);
+  assert.match(readme, /workflow is published and active/i);
 });
 
 test('API documentation records idempotency and reversible archive behaviour', () => {
   assert.match(api, /idempotency_key/);
   assert.match(api, /Soft archive/i);
   assert.match(api, /no hard deletion/i);
+  assert.match(api, /non-draft/i);
 });
 
 test('API documentation distinguishes manual smoke tests from production verification', () => {
-  assert.match(api, /not through the production webhook/i);
-  assert.match(api, /Manual workflow executions do \*\*not\*\* prove/i);
+  assert.match(api, /not through authenticated production HTTP/i);
+  assert.match(api, /do \*\*not\*\* prove/i);
 });
