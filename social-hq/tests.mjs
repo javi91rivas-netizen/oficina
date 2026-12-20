@@ -86,3 +86,13 @@ test('transitionPost refuses an unverified published state', () => {
   const published=rules.transitionPost(scheduled,'published',{externalConfirmation:true,now:'2026-12-21T10:01:00Z'});
   assert.equal(published.status,'published');
 });
+test('failed transition records an error and safe retry clears it', () => {
+  const scheduled={id:'p3',title:'Retry test',platform:'YouTube',status:'scheduled',date:'2026-12-21T12:00'};
+  const failed=rules.transitionPost(scheduled,'failed',{error:'Temporary API timeout',now:'2026-12-20T07:00:00Z'});
+  assert.equal(failed.status,'failed');
+  assert.equal(failed.lastError,'Temporary API timeout');
+  assert.equal(failed.updated,'2026-12-20T07:00:00Z');
+  const retried=rules.transitionPost(failed,'scheduled',{now:'2026-12-20T07:05:00Z'});
+  assert.equal(retried.status,'scheduled');
+  assert.equal(retried.lastError,null);
+});
