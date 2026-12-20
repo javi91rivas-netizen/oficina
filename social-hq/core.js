@@ -1,6 +1,7 @@
 // Pure validation and state rules for SOCIAL HQ. No network or publishing side effects.
 (function(root){
   const LIMITS={Instagram:2200,TikTok:2200,YouTube:5000,'Multicanal':2200};
+  const STATUSES=new Set(['draft','approval','approved','rejected','scheduled','published','failed']);
   function validatePost(post){
     const errors=[];
     if(!String(post.title||'').trim()) errors.push('El título es obligatorio.');
@@ -9,6 +10,8 @@
     if(String(post.copy||'').length>limit) errors.push('El texto supera el límite local de '+limit+' caracteres para '+post.platform+'.');
     if(post.asset){try{const u=new URL(post.asset);if(u.protocol!=='https:')errors.push('El enlace del activo debe usar HTTPS.')}catch{errors.push('El enlace del activo no es una URL válida.')}}
     if(post.date && Number.isNaN(Date.parse(post.date))) errors.push('La fecha prevista no es válida.');
+    if(post.status && !STATUSES.has(post.status)) errors.push('Estado editorial no reconocido.');
+    if(post.status==='scheduled' && !post.date) errors.push('Una publicación programada necesita fecha y hora.');
     return errors;
   }
   const TRANSITIONS={draft:['approval'],approval:['approved','rejected'],approved:['scheduled'],rejected:['approval'],scheduled:['published','failed'],failed:['scheduled']};
