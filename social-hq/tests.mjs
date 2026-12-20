@@ -20,6 +20,12 @@ test('enforces platform caption limits', () => {
   assert.ok(rules.validatePost({title:'Test',platform:'Instagram',copy:'x'.repeat(2201)}).length);
   assert.equal(rules.validatePost({title:'Test',platform:'YouTube',copy:'x'.repeat(5000)}).length, 0);
 });
+test('scheduled posts require a valid date and known editorial state', () => {
+  assert.ok(rules.validatePost({title:'Test',platform:'Instagram',status:'scheduled'}).some(x=>x.includes('necesita fecha')));
+  assert.ok(rules.validatePost({title:'Test',platform:'Instagram',status:'scheduled',date:'not-a-date'}).some(x=>x.includes('no es válida')));
+  assert.ok(rules.validatePost({title:'Test',platform:'Instagram',status:'mystery'}).some(x=>x.includes('Estado editorial')));
+  assert.equal(rules.validatePost({title:'Test',platform:'Instagram',status:'scheduled',date:'2026-12-21T10:00'}).length,0);
+});
 test('state transitions require CEO approval before scheduling', () => {
   assert.equal(rules.canTransition('draft','approval'), true);
   assert.equal(rules.canTransition('draft','scheduled'), false);
