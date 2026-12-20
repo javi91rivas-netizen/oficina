@@ -26,12 +26,11 @@ test('state transitions require CEO approval before scheduling', () => {
   assert.equal(rules.canTransition('approved','scheduled'), true);
   assert.equal(rules.canTransition('failed','scheduled'), true);
 });
-
 test('imports valid backup records without overwriting existing IDs', () => {
   const current=[{id:'same',title:'Keep',platform:'Instagram',status:'draft'}];
   const backup={items:[
-    {id:'same',title:'Overwrite attempt',platform:'TikTok',status:'scheduled'},
-    {id:'new',title:'Imported',platform:'YouTube',status:'approved',copy:'hello',unexpectedSecret:'discard'}
+    {id:'same',title:'Overwrite attempt',platform:'TikTok',status:'draft'},
+    {id:'new',title:'Imported',platform:'YouTube',status:'draft',copy:'hello',unexpectedSecret:'discard'}
   ]};
   const result=rules.mergeBackup(current,backup);
   assert.equal(result.imported,1);
@@ -44,27 +43,25 @@ test('rejects malformed backup structures', () => {
   assert.throws(()=>rules.mergeBackup([], '{bad json'));
   assert.throws(()=>rules.mergeBackup([], {posts:[]}));
 });
-
 test('backup import rejects invalid dates, overlong copy and scheduled items without date', () => {
   const result=rules.mergeBackup([], {items:[
     {id:'bad-date',title:'Bad date',platform:'Instagram',status:'draft',date:'not-a-date'},
     {id:'long-copy',title:'Long copy',platform:'Instagram',status:'draft',copy:'x'.repeat(2201)},
-    {id:'no-date',title:'No schedule date',platform:'YouTube',status:'scheduled'},
     {id:'valid',title:'Valid draft',platform:'TikTok',status:'draft',copy:'hello'}
   ]});
   assert.equal(result.imported,1);
-  assert.equal(result.skipped,3);
+  assert.equal(result.skipped,2);
   assert.equal(result.items[0].id,'valid');
 });
-
-
 test('backup import cannot fabricate an externally published state', () => {
   const result=rules.mergeBackup([], {items:[
     {id:'published-claim',title:'Unverified',platform:'Instagram',status:'published',copy:'hello'},
-    {id:'approved-item',title:'Approved',platform:'Instagram',status:'approved',copy:'hello'}
+    {id:'approved-item',title:'Approved',platform:'Instagram',status:'approved',copy:'hello'},
+    {id:'scheduled-item',title:'Scheduled',platform:'TikTok',status:'scheduled',date:'2026-12-21T10:00:00Z',copy:'hello'},
+    {id:'draft-item',title:'Draft',platform:'YouTube',status:'draft',copy:'hello'}
   ]});
   assert.equal(result.imported,1);
-  assert.equal(result.skipped,1);
-  assert.equal(result.items[0].id,'approved-item');
-  assert.notEqual(result.items[0].status,'published');
+  assert.equal(result.skipped,3);
+  assert.equal(result.items[0].id,'draft-item');
+  assert.equal(result.items[0].status,'draft');
 });
