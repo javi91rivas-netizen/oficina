@@ -20,7 +20,9 @@
     if(!post || !canTransition(post.status,to)) throw new Error('Transición editorial no permitida: '+String(post?.status)+' → '+String(to)+'.');
     if(to==='scheduled' && (!post.date || Number.isNaN(Date.parse(post.date)))) throw new Error('No se puede programar sin una fecha válida.');
     if(to==='published' && options.externalConfirmation!==true) throw new Error('El estado published requiere confirmación externa verificable.');
+    if(to==='published' && !String(options.platformPostId||'').trim()) throw new Error('El estado published requiere el ID devuelto por la plataforma.');
     const next={...post,status:to,updated:options.now||new Date().toISOString()};
+    if(to==='published') next.platformPostId=String(options.platformPostId).trim();
     if(to==='failed') next.lastError=String(options.error||'Fallo registrado; requiere revisión.');
     if(to==='scheduled' && post.status==='failed') next.lastError=null;
     return next;
