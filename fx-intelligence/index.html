@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FX Intelligence · Becario Media HQ</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial;color:#20383d;background:#f1f5f2;--muted:#71858a;--line:#dfe9e4;--teal:#287f72;--soft:#e9f3ef}
+*{box-sizing:border-box}body{margin:0;padding:26px;background:radial-gradient(ellipse at 70% 0,#fff 0,#eef4f0 65%,#e7efeb 100%);min-height:100vh}
+main{max-width:1120px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{font-size:11px;letter-spacing:.14em;color:#678078;font-weight:800}.brand b{color:#203d3c}.back{color:var(--teal);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#fff}
+h1{font-size:clamp(26px,4vw,38px);margin:7px 0;color:#1e383c;letter-spacing:-.04em}.intro{color:var(--muted);font-size:13px;line-height:1.6;max-width:720px}.status{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:20px;background:#edf7f1;color:#287650;font-size:10px;font-weight:800;letter-spacing:.07em}.dot{width:7px;height:7px;border-radius:50%;background:#39a777}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:22px}.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 8px 26px #294d3b0b}.card h2{font-size:13px;letter-spacing:.04em;margin:0 0 14px;color:#31534f}.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.rate{background:#f5f8f6;border:1px solid #e8efeb;border-radius:12px;padding:13px;min-width:0}.rate small,.muted{color:var(--muted);font-size:10px}.rate strong{display:block;font-size:22px;margin:7px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.pair{font-size:10px;color:#58736c;font-weight:800}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #edf1ee;font-size:11px}.row:last-child{border:0}.row strong{font-variant-numeric:tabular-nums}
+label{display:block;font-size:10px;color:#60777a;margin:12px 0 5px}input,select{width:100%;border:1px solid #dce7e1;border-radius:9px;padding:10px;background:#fbfdfb;color:#20383d;font:inherit;font-size:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#f0f7f3;border:1px solid #deeee5;border-radius:12px;padding:14px;margin-top:13px}.result .big{font-size:27px;font-weight:850;font-variant-numeric:tabular-nums;margin:5px 0}.positive{color:#21845b}.negative{color:#bd5b58}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--teal);color:#fff;font-weight:750;font-size:11px;cursor:pointer}button.secondary{background:#edf3ef;color:#3d625b;border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{font-size:10px;line-height:1.6;color:#71858a;margin-top:12px}.pill{font-size:9px;font-weight:800;letter-spacing:.07em;border-radius:20px;padding:5px 8px;background:#fff5e5;color:#9b762e}.queue{min-height:65px}.empty{color:#89999a;font-size:11px;padding:13px;background:#f7faf8;border:1px dashed #dce8e1;border-radius:10px}
+footer{font-size:10px;color:#829294;margin:18px 2px}
+@media(max-width:760px){body{padding:15px}.grid{grid-template-columns:1fr}.rates{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.fields{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">BECARIO MEDIA <b>HQ</b> · FINANCE LAB</div><a class="back" href="../">← Volver a la oficina</a></div>
+<div class="status"><i class="dot"></i> DATOS DE MERCADO · SOLO SIMULACIÓN</div>
+<h1>FX Intelligence</h1>
+<p class="intro">Monitor de divisas y calculadora de rentabilidad neta para estudiar conversiones GBP, EUR y USD. Compara el movimiento del mercado con los costes de ida y vuelta antes de preparar una propuesta.</p>
+<div class="grid">
+<section class="card">
+<h2>TIPOS DE CAMBIO DE REFERENCIA</h2>
+<div class="rates">
+<div class="rate"><span class="pair">GBP → EUR</span><strong id="gbpeur">—</strong><small>EUR por 1 GBP</small></div>
+<div class="rate"><span class="pair">GBP → USD</span><strong id="gbpusd">—</strong><small>USD por 1 GBP</small></div>
+<div class="rate"><span class="pair">EUR → USD</span><strong id="eurusd">—</strong><small>USD por 1 EUR</small></div>
+</div>
+<div class="row"><span>Fuente</span><strong>Frankfurter · BCE</strong></div>
+<div class="row"><span>Última fecha disponible</span><strong id="rateDate">—</strong></div>
+<div class="row"><span>Actualizado en esta sesión</span><strong id="updated">—</strong></div>
+<div class="actions"><button id="refresh">Actualizar cotizaciones</button></div>
+<p class="notice">Son tipos de referencia, no precios ejecutables de Revolut. El precio real puede incluir spread, recargos y condiciones de tu plan.</p>
+</section>
+<section class="card">
+<h2>CALCULADORA DE OPERACIÓN</h2>
+<div class="fields">
+<div><label for="capital">Capital inicial (GBP)</label><input id="capital" type="number" min="1" step="1" value="100"></div>
+<div><label for="pairSelect">Par de divisas</label><select id="pairSelect"><option value="EUR">GBP → EUR → GBP</option><option value="USD">GBP → USD → GBP</option></select></div>
+<div><label for="move">Movimiento favorable esperado (%)</label><input id="move" type="number" min="0" step="0.1" value="1"></div>
+<div><label for="cost">Coste total ida y vuelta (%)</label><input id="cost" type="number" min="0" step="0.01" value="0.40"></div>
+</div>
+<div class="result"><div class="muted">Resultado estimado después de costes</div><div class="big" id="net">—</div><div class="muted" id="netPct">Introduce tus costes reales para afinar el cálculo.</div></div>
+<div class="row"><span>Punto de equilibrio aproximado</span><strong id="breakEven">—</strong></div>
+<div class="row"><span>Importe final estimado</span><strong id="finalAmount">—</strong></div>
+<div class="actions"><button id="recalc">Calcular escenario</button><button class="secondary" id="proposal">Guardar propuesta para revisar</button></div>
+<p class="notice">El movimiento esperado es un supuesto, no una predicción. El cálculo simplifica la ejecución y no garantiza que el precio objetivo llegue a alcanzarse.</p>
+</section>
+<section class="card">
+<h2>FILTRO DE COSTES Y RIESGO</h2>
+<div class="row"><span>¿Costes reales de Revolut verificados?</span><span class="pill">PENDIENTE</span></div>
+<div class="row"><span>Spread y slippage</span><strong>Introducir en el coste total</strong></div>
+<div class="row"><span>Comisiones de ida y vuelta</span><strong>Incluidas en el supuesto</strong></div>
+<div class="row"><span>Apalancamiento</span><strong>No permitido</strong></div>
+<div class="row"><span>Ejecución automática</span><strong>Desactivada</strong></div>
+<p class="notice">No conectes credenciales ni claves privadas aquí. Esta primera versión no accede a Revolut ni mueve dinero. La aprobación guarda una nota local de revisión; no es una orden bancaria.</p>
+</section>
+<section class="card">
+<h2>PROPUESTAS PENDIENTES</h2>
+<div class="queue" id="queue"><div class="empty">Todavía no hay propuestas guardadas.</div></div>
+<div class="actions"><button class="secondary" id="clear">Limpiar propuestas locales</button></div>
+<p class="notice">Las propuestas se guardan únicamente en este navegador mediante almacenamiento local.</p>
+</section>
+</div>
+<footer>FX Intelligence · BECARIO MEDIA HQ · Herramienta experimental de análisis, no asesoramiento financiero ni plataforma de ejecución.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let latest={};
+const fmt=(n,d=4)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+async function loadRates(){ $('refresh').disabled=true;$('refresh').textContent='Actualizando…';try{
+ const [gbp,eur]=await Promise.all([
+ fetch('https://api.frankfurter.dev/v1/latest?base=GBP&symbols=EUR,USD',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}),
+ fetch('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
+ ]);
+ latest={gbp,eur};$('gbpeur').textContent=fmt(gbp.rates.EUR);$('gbpusd').textContent=fmt(gbp.rates.USD);$('eurusd').textContent=fmt(eur.rates.USD);
+ $('rateDate').textContent=gbp.date;$('updated').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});calc();
+ }catch(e){$('rateDate').textContent='No disponible';$('updated').textContent='Error: '+e.message}finally{$('refresh').disabled=false;$('refresh').textContent='Actualizar cotizaciones'}}
+function calc(){const capital=Math.max(0,Number($('capital').value)||0),move=Math.max(0,Number($('move').value)||0)/100,cost=Math.max(0,Number($('cost').value)||0)/100;const net=capital*(move-cost);const final=capital+net;$('net').textContent=(net>=0?'+':'−')+'£'+fmt(Math.abs(net),2);$('net').className='big '+(net>=0?'positive':'negative');$('netPct').textContent=((net/capital||0)*100).toFixed(2)+'% sobre el capital inicial';$('breakEven').textContent=(cost*100).toFixed(2)+'%';$('finalAmount').textContent='£'+fmt(final,2)}
+function getQueue(){try{return JSON.parse(localStorage.getItem('fx_proposals')||'[]')}catch{return []}}
+function renderQueue(){const q=getQueue();$('queue').replaceChildren();if(!q.length){const d=document.createElement('div');d.className='empty';d.textContent='Todavía no hay propuestas guardadas.';$('queue').append(d);return}q.slice().reverse().forEach(p=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=p.pair+' · '+p.capital+' GBP · '+p.net;const b=document.createElement('strong');b.textContent=p.date;d.append(a,b);$('queue').append(d)})}
+$('refresh').onclick=loadRates;$('recalc').onclick=calc;['capital','move','cost','pairSelect'].forEach(id=>$(id).addEventListener('input',calc));
+$('proposal').onclick=()=>{const capital=Math.max(0,Number($('capital').value)||0),move=Math.max(0,Number($('move').value)||0)/100,cost=Math.max(0,Number($('cost').value)||0)/100,net=capital*(move-cost);const p={pair:'GBP/'+$('pairSelect').value,capital,net:(net>=0?'+£':'−£')+Math.abs(net).toFixed(2),date:new Date().toLocaleString('es-ES'),status:'REVIEW_ONLY'};const q=getQueue();q.push(p);localStorage.setItem('fx_proposals',JSON.stringify(q.slice(-30)));renderQueue()};
+$('clear').onclick=()=>{localStorage.removeItem('fx_proposals');renderQueue()};calc();renderQueue();loadRates();
+</script></body></html>
