@@ -32,6 +32,7 @@ Current POST accepts drafts only. PUT updates the complete editable content reco
 - Apply least-privilege scopes and explicit account consent.
 - Publishing remains disabled until per-platform authorization, quotas, formats and test posts are verified.
 - TikTok Direct Post remains subject to app eligibility, audit and platform policy; use assisted/manual handoff if required.
+- Credentials are never part of ContentItem and are never exposed to the public frontend.
 
 ## Remaining acceptance work
 1. Verify Header Auth and perform authenticated production-style webhook tests while the workflow remains inactive until safe.
