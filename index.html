@@ -127,11 +127,26 @@ html,body{background:radial-gradient(ellipse at 54% 36%,#f8faf8 0,#eaf0ed 58%,#e
  .ceoTaskDetail{font-size:8px}.ceoTaskAction{font-size:8px}
  .ceoDeskFoot{display:none}
 }
+
+/* ── Focus mode: keep the virtual office as the primary view ── */
+#panelToggle{position:absolute;right:18px;top:18px;z-index:30;pointer-events:auto;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(37,64,69,.13);border-radius:13px;padding:11px 15px;background:rgba(255,255,255,.96);color:#315c57;font:700 11px Inter,ui-sans-serif,system-ui;letter-spacing:.04em;box-shadow:0 8px 24px rgba(37,60,62,.12);backdrop-filter:blur(16px);cursor:pointer}
+#panelToggle:hover{background:#f1f8f4;border-color:#b9dcd0;color:#1f6d60}
+#panelToggle:focus-visible{outline:3px solid rgba(39,127,114,.3);outline-offset:3px}
+body:not(.show-panels) .metrics,body:not(.show-panels) .side,body:not(.show-panels) .bottom,body:not(.show-panels) .ceoDesk,body:not(.show-panels) .controls,body:not(.show-panels) .hint,body:not(.show-panels) .legend,body:not(.show-panels) .footnote{display:none!important}
+body.show-panels .metrics{display:flex}
+body.show-panels .side{display:block}
+body.show-panels .bottom{display:block}
+body.show-panels .ceoDesk{display:flex}
+body.show-panels .controls{display:flex}
+body.show-panels .hint,body.show-panels .legend,body.show-panels .footnote{display:block}
+@media(max-width:850px){#panelToggle{right:12px;top:12px;padding:10px 12px}}
+@media(max-width:560px){#panelToggle{right:10px;top:10px;padding:9px 11px;font-size:10px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="scene"></canvas>
+<button id="panelToggle" type="button" aria-controls="officePanels" aria-expanded="false" aria-label="Mostrar notificaciones y paneles de la oficina">☰ Panel</button>
 <div class="topbar">
   <div class="brand"><div class="brandline"><div class="brandmark">BM</div><div>BECARIO MEDIA <span style="color:#67e8f9">HQ</span></div></div><div class="sub">SALAS DE REUNIÓN · PROYECTOS ACTIVOS</div><div class="livepill"><i class="dot"></i><span id="modeLabel">CONECTANDO CON N8N</span></div></div>
   <div class="metrics"><div class="metric"><b id="agentsNum">6</b><span>Participantes</span></div><div class="metric"><b id="workingNum">0</b><span>En actividad</span></div><div class="metric"><b id="meetNum">0</b><span>En reuniones</span></div><div class="metric"><b id="brandsNum">2</b><span>Proyecto activo</span></div></div>
@@ -162,6 +177,10 @@ html,body{background:radial-gradient(ellipse at 54% 36%,#f8faf8 0,#eaf0ed 58%,#e
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+const panelToggle=document.getElementById('panelToggle');
+function setOfficePanels(open){document.body.classList.toggle('show-panels',open);panelToggle.setAttribute('aria-expanded',String(open));panelToggle.textContent=open?'✕ Cerrar panel':'☰ Panel';panelToggle.setAttribute('aria-label',open?'Ocultar notificaciones y paneles':'Mostrar notificaciones y paneles de la oficina');}
+panelToggle.addEventListener('click',()=>setOfficePanels(!document.body.classList.contains('show-panels')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('show-panels'))setOfficePanels(false)});
 const canvas=document.getElementById('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0ed);scene.fog=new THREE.Fog(0xeaf0ed,36,75);
