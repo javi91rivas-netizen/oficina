@@ -30,7 +30,7 @@ assert.ok(schema.properties.evidence, 'Evidence field must be defined');
 assert.ok(schema.properties.status.enum.includes('blocked'));
 assert.ok(schema.properties.status.enum.includes('completed'));
 assert.match(policy, /Mandatory CEO approval/);
-assert.match(policy, /€0 incremental budget/);
+assert.match(policy, /Zero incremental budget/);
 assert.ok(policy.includes('does **not** mean that these workers are already deployed'), 'Deployment disclaimer must be present');
 
 console.log(`Agent OS foundation valid: ${registry.agents.length} roles, task contract and autonomy policy.`);
