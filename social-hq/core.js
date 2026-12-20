@@ -8,7 +8,7 @@
     if(!Object.prototype.hasOwnProperty.call(LIMITS,post.platform)) errors.push('Canal no reconocido.');
     const limit=LIMITS[post.platform]||0;
     if(String(post.copy||'').length>limit) errors.push('El texto supera el límite local de '+limit+' caracteres para '+post.platform+'.');
-    if(post.asset){try{const u=new URL(post.asset);if(u.protocol!=='https:')errors.push('El enlace del activo debe usar HTTPS.')}catch{errors.push('El enlace del activo no es una URL válida.')}}
+    if(post.asset){try{const u=new URL(post.asset);if(u.protocol!=='https:')errors.push('El enlace del activo debe usar HTTPS.')}catch{errors.push('El enlace del activo no es una URL válida.')}} 
     if(post.date && Number.isNaN(Date.parse(post.date))) errors.push('La fecha prevista no es válida.');
     if(post.status && !STATUSES.has(post.status)) errors.push('Estado editorial no reconocido.');
     if(post.status==='scheduled' && !post.date) errors.push('Una publicación programada necesita fecha y hora.');
@@ -16,14 +16,21 @@
   }
   const TRANSITIONS={draft:['approval'],approval:['approved','rejected'],approved:['scheduled'],rejected:['approval'],scheduled:['published','failed'],failed:['scheduled']};
   function canTransition(from,to){return (TRANSITIONS[from]||[]).includes(to)}
+  function transitionPost(post,to,options={}){
+    if(!post || !canTransition(post.status,to)) throw new Error('Transición editorial no permitida: '+String(post?.status)+' → '+String(to)+'.');
+    if(to==='scheduled' && (!post.date || Number.isNaN(Date.parse(post.date)))) throw new Error('No se puede programar sin una fecha válida.');
+    if(to==='published' && options.externalConfirmation!==true) throw new Error('El estado published requiere confirmación externa verificable.');
+    const next={...post,status:to,updated:options.now||new Date().toISOString()};
+    if(to==='failed') next.lastError=String(options.error||'Fallo registrado; requiere revisión.');
+    if(to==='scheduled' && post.status==='failed') next.lastError=null;
+    return next;
+  }
   function mergeBackup(currentItems, raw){
     let payload;
     try { payload = typeof raw === 'string' ? JSON.parse(raw) : raw; }
     catch { throw new Error('El archivo de copia no contiene JSON válido.'); }
     if (!payload || !Array.isArray(payload.items)) throw new Error('La copia debe contener una lista items.');
     const known = new Set(currentItems.map(x => String(x.id)));
-    // Imported backups are untrusted: only drafts/rejected items may enter.
-    // Approval and scheduling must be performed through the live CEO workflow.
     const allowed = new Set(['draft','rejected']);
     const imported = [];
     let skipped = 0;
@@ -41,5 +48,5 @@
     }
     return { items: currentItems.concat(imported), imported: imported.length, skipped };
   }
-  root.SocialHQ={validatePost,canTransition,mergeBackup,LIMITS};
+  root.SocialHQ={validatePost,canTransition,transitionPost,mergeBackup,LIMITS};
 })(typeof window!=='undefined'?window:globalThis);
