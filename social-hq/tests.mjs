@@ -71,3 +71,18 @@ test('backup import cannot fabricate an externally published state', () => {
   assert.equal(result.items[0].id,'draft-item');
   assert.equal(result.items[0].status,'draft');
 });
+
+test('transitionPost enforces approval and requires date before scheduling', () => {
+  const draft={id:'p1',title:'Test',platform:'Instagram',status:'draft',date:'2026-12-21T10:00'};
+  assert.throws(()=>rules.transitionPost(draft,'scheduled'), /Transición editorial no permitida/);
+  const submitted=rules.transitionPost(draft,'approval',{now:'2026-12-20T05:00:00Z'});
+  const approved=rules.transitionPost(submitted,'approved',{now:'2026-12-20T05:01:00Z'});
+  assert.equal(rules.transitionPost(approved,'scheduled',{now:'2026-12-20T05:02:00Z'}).status,'scheduled');
+  assert.throws(()=>rules.transitionPost({...approved,date:''},'scheduled'), /fecha válida/);
+});
+test('transitionPost refuses an unverified published state', () => {
+  const scheduled={id:'p2',title:'Test',platform:'TikTok',status:'scheduled',date:'2026-12-21T10:00'};
+  assert.throws(()=>rules.transitionPost(scheduled,'published'), /confirmación externa verificable/);
+  const published=rules.transitionPost(scheduled,'published',{externalConfirmation:true,now:'2026-12-21T10:01:00Z'});
+  assert.equal(published.status,'published');
+});
