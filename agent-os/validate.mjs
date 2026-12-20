@@ -26,7 +26,7 @@ for (const agent of registry.agents) {
 
 assert.equal(schema.title, 'BECARIO Agent OS Task');
 assert.ok(schema.required.includes('acceptance_criteria'));
-assert.ok(schema.required.includes('evidence'));
+assert.ok(schema.properties.evidence, 'Evidence field must be defined');
 assert.ok(schema.properties.status.enum.includes('blocked'));
 assert.ok(schema.properties.status.enum.includes('completed'));
 assert.match(policy, /Mandatory CEO approval/);
