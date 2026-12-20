@@ -12,20 +12,22 @@ MVP 0.2: editorial UI plus a shared n8n Data Table API. This is not yet a Metric
 - Responsive dashboard, editorial calendar, content metadata library, queue and local approval workflow.
 - Frontend persistence is still browser-local (`localStorage`); it is not yet connected to the shared n8n API.
 - Existing n8n Data Table `social_hq_posts` is the shared persistence target.
-- n8n workflow `SOCIAL HQ Editorial API` now contains POST create/upsert, GET list, GET by ID, PUT full update and DELETE soft-archive routes.
-- API routes have been manually smoke-tested against the inactive n8n workflow. Manual tests do not prove production webhook authentication.
+- n8n workflow `SOCIAL HQ Editorial API` contains POST create/upsert, GET list, GET by ID, PUT full update, DELETE soft-archive and GET Drive asset-list routes.
+- **Runtime correction (2026-12-20):** the workflow is published and active; n8n reports all six webhook triggers activated. The earlier documentation claim that it was inactive was incorrect.
+- All webhook routes use the existing Header Auth credential. Its secret has not been read or changed. A successful authenticated external request is still unverified.
 - Analytics show unavailable markers, never fabricated numbers.
-- No live publishing, OAuth connection or external social API call is enabled.
+- No live publishing, OAuth connection or external social API publishing call is enabled.
 
 ## API and data model
 See [SOCIAL HQ Editorial API contract and test record](API.md).
 
 The n8n table stores post ID, title, platform, caption, lifecycle status, scheduling time, asset URL, last error, attempt count, idempotency key, approval metadata, platform post ID, publication time, timestamps and an archive flag.
 
-Current POST accepts drafts only. PUT updates the complete editable content record. DELETE is a soft archive and preserves the row. Duplicate POST requests with the same `idempotency_key` update the same row.
+Current POST accepts drafts only. PUT updates the complete editable content record. DELETE is a soft archive and preserves the row. Duplicate POST requests with the same `idempotency_key` reuse the same row, but protection against resetting a non-draft lifecycle state still needs verification.
 
 ## Security / release gates
-- The n8n workflow remains inactive pending verification of the existing Header Auth credential. Trigger metadata currently reports the header name as `=X-Api-Key`; do not activate until this is confirmed/corrected without exposing or replacing the secret.
+- The API workflow is currently active. Do not assume that an assigned Header Auth credential proves a successful production request.
+- The earlier HTTP 403 is not sufficient to identify the cause. Check IP allowlist, request method/preflight, response headers and authentication without changing the existing credential.
 - Do not commit access tokens, client secrets, refresh tokens, passwords or private media.
 - GitHub Pages is public; do not treat CORS as authentication or put credentials in the frontend.
 - OAuth callback and token exchange must be server-side.
@@ -35,9 +37,9 @@ Current POST accepts drafts only. PUT updates the complete editable content reco
 - Credentials are never part of ContentItem and are never exposed to the public frontend.
 
 ## Remaining acceptance work
-1. Verify Header Auth and perform authenticated production-style webhook tests while the workflow remains inactive until safe.
+1. Verify an authenticated production-style webhook request with the existing credential; diagnose the 403 without replacing credentials.
 2. Connect the frontend to shared n8n persistence and remove the editorial use of localStorage.
-3. Add explicit not-found/error responses and complete lifecycle approval/scheduling operations.
+3. Harden idempotency and add explicit not-found/error responses plus lifecycle approval/scheduling operations.
 4. Integrate the existing Google Drive account/folder without exposing private media publicly.
 5. Build separate Instagram, TikTok and YouTube adapters and verify official API permissions.
 6. Add official metrics, queue retry rules and operational logs.
