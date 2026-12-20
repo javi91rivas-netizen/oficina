@@ -83,8 +83,10 @@ test('transitionPost enforces approval and requires date before scheduling', () 
 test('transitionPost refuses an unverified published state', () => {
   const scheduled={id:'p2',title:'Test',platform:'TikTok',status:'scheduled',date:'2026-12-21T10:00'};
   assert.throws(()=>rules.transitionPost(scheduled,'published'), /confirmación externa verificable/);
-  const published=rules.transitionPost(scheduled,'published',{externalConfirmation:true,now:'2026-12-21T10:01:00Z'});
+  assert.throws(()=>rules.transitionPost(scheduled,'published',{externalConfirmation:true}), /ID devuelto por la plataforma/);
+  const published=rules.transitionPost(scheduled,'published',{externalConfirmation:true,platformPostId:'yt-video-123',now:'2026-12-21T10:01:00Z'});
   assert.equal(published.status,'published');
+  assert.equal(published.platformPostId,'yt-video-123');
 });
 test('failed transition records an error and safe retry clears it', () => {
   const scheduled={id:'p3',title:'Retry test',platform:'YouTube',status:'scheduled',date:'2026-12-21T12:00'};
