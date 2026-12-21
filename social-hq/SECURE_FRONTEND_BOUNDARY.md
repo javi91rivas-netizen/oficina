@@ -1,6 +1,6 @@
 # SOCIAL HQ — Secure frontend/API boundary
 
-Status: proposed architecture decision (2026-12-20)
+Status: proposed architecture decision, reconciled with n8n runtime on 2026-12-21.
 
 ## Decision
 
@@ -8,7 +8,7 @@ Keep the public GitHub Pages frontend disconnected from the authenticated n8n Ed
 
 The frontend is public. Any API key, bearer token, basic-auth password, OAuth client secret, or reusable signing secret embedded in HTML, JavaScript, build output, query strings, or browser storage must be treated as disclosed. CORS is not authentication and does not make a public secret safe.
 
-The existing n8n workflow remains inactive. The existing Header Auth credential remains unchanged. Its header name has been visually confirmed as `X-Api-Key`; its value must remain secret.
+The n8n Editorial API is currently published and active; all six webhook triggers report activated. Its existing Header Auth credential is referenced by the routes and has not been read, changed, or copied. n8n describes the required header as X-Api-Key, but an external HTTP authentication test has not been completed. Do not treat simulated n8n webhook executions as proof of the external authentication gate.
 
 ## Existing infrastructure review
 
@@ -60,20 +60,20 @@ A browser request from GitHub Pages cannot safely hold the n8n API key. Obfuscat
 - [ ] CRUD tests pass against the real webhook.
 - [ ] Frontend bundle and browser storage contain no API key or reusable credential.
 - [ ] Audit trail records actor, operation, timestamp and outcome without secret material.
-- [ ] CEO explicitly approves activating the API workflow.
+- [ ] CEO explicitly approves connecting the public frontend to the API.
 - [ ] CEO explicitly approves any future social publishing integration.
 
 ## Current state
 
-- n8n workflow: `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`), inactive.
-- Existing Header Auth credential: `Header Auth account`; header name visually confirmed as `X-Api-Key`; secret not read or changed.
-- API draft routes: POST, GET list, GET by ID, PUT and soft DELETE/archive.
-- Existing manual n8n executions test workflow logic, not authenticated production webhook access.
-- Public frontend still uses browser-local `localStorage`.
+- n8n workflow: `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`), published and active; six webhook triggers report activated.
+- Existing Header Auth credential is assigned to the webhook routes; its secret and internal configuration have not been read or changed.
+- n8n trigger metadata advertises the header name `X-Api-Key`; external positive/negative HTTP tests remain outstanding.
+- API routes include POST create-draft, GET list, GET by ID, PUT update, DELETE soft-archive, and GET Drive assets.
+- Public frontend still uses browser-local `localStorage`; it is not connected to shared CRUD.
 - The separate public Live Status API is read-only and is not being repurposed as a CRUD proxy.
-- An existing Google Drive OAuth credential is available to n8n; it has not been exposed to the frontend or validated for this project.
+- An existing Google Drive OAuth credential is available to n8n; the assets route returned no files in its last recorded execution.
 - Metricool and existing social channels remain untouched.
 
 ## Explicit non-goals
 
-This decision does not activate the workflow, change credentials, add a new paid service, connect OAuth, publish content, or replace Metricool.
+This decision does not change credentials, add a new paid service, connect social OAuth, publish content, or replace Metricool.
