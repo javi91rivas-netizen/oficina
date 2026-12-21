@@ -1,68 +1,68 @@
 # SOCIAL HQ Editorial API
 
-Updated: 2026-12-21 03:26 UTC
+Updated: 2026-12-21 (runtime rechecked)
 
-## Runtime state (verified against n8n)
+## Runtime state
 
-- Workflow: `SOCIAL HQ Editorial API`
-- Workflow ID: `DXHHUtEMbI2mPFwo`
+- Workflow: `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`)
 - Data Table: `social_hq_posts` (`WYxZmRwjySewuFeD`)
-- Runtime: **published and active**; n8n reports all six webhook triggers activated and no activation errors.
-- All six webhook nodes reference the existing `Header Auth account` credential. Its secret and internal header-name configuration have not been read, changed or copied.
-- Workflow version: `7f63bd46-d798-4f38-a33e-fcc4bf14b898`.
-- A production HTTP authentication test has **not** been completed. n8n execution-tool runs labelled `webhook` are simulated/injected executions: they can carry arbitrary `headers` into the trigger node and do not prove the external HTTP authentication gate. Do not treat them as 401/200 auth evidence.
+- Runtime is published and active. n8n reports **8 activated webhook triggers** with no activation errors.
+- Routes use the existing `Header Auth account` credential. Its secret has not been read, changed, or copied. Trigger metadata indicates the header name `X-Api-Key`.
+- External HTTP authentication has **not** been independently tested. Simulated n8n webhook executions do not prove external 401/200 behaviour.
 
 ## Live routes
 
 | Method | Route | Behaviour |
 |---|---|---|
-| POST | `/social-hq/posts` | Validates and creates a draft; read-only idempotency lookup returns an existing row unchanged. |
-| GET | `/social-hq/posts` | Lists non-archived rows, including legacy rows whose `archived` value is empty. |
-| GET | `/social-hq/posts/:post_id` | Reads one row by `post_id`; explicit not-found response is implemented. |
-| PUT | `/social-hq/posts/:post_id` | Full update of title, platform, caption and asset metadata. |
-| DELETE | `/social-hq/posts/:post_id` | Soft archive; preserves the row. |
-| GET | `/social-hq/drive/assets` | Lists direct child files in the existing SOCIAL HQ assets folder (read-only). |
+| POST | `/social-hq/posts` | Creates a draft after validation; performs an idempotency lookup first. |
+| GET | `/social-hq/posts` | Lists non-archived posts. |
+| GET | `/social-hq/posts/:post_id` | Reads one post by ID. |
+| PUT | `/social-hq/posts/:post_id` | Updates editable post fields. |
+| DELETE | `/social-hq/posts/:post_id` | Soft-archives a post. |
+| GET | `/social-hq/drive/assets` | Lists files in the configured SOCIAL HQ Drive assets folder. |
+| GET | `/social-hq/briefs` | Lists editorial briefs from the separate `x_content_briefs` table. |
+| POST | `/social-hq/briefs/:id/review` | Updates the brief's editorial and verification status. |
 
-All six routes are currently live. Their existence does not mean the public frontend is integrated or that external auth has been independently verified.
+## Important implementation limits
 
-## Validation and lifecycle
+- **Post create and update currently accept YouTube only.** The validators reject Instagram, TikTok and Multicanal. The list route can still return rows for all three platforms because the shared table contains them.
+- POST accepts `draft` only. It cannot approve, schedule, or publish.
+- PUT updates title, platform, caption and media metadata; it does not implement approval transitions.
+- The separate brief-review route is not a post-approval route and must not be treated as one.
+- The YouTube Publisher is a separate inactive draft workflow. It requires `status=qc_passed`, `auto_publish=true`, non-empty `approved_by` and `approved_at`, a video asset, and no existing platform post ID/publication timestamp. Its configured upload privacy is `unlisted`.
+- Duplicate POST with an existing `idempotency_key` returns the existing record unchanged. Lookup and insert are separate operations, so concurrent duplicate requests may race.
+- DELETE is a soft archive; no hard deletion occurs.
+- The frontend still uses browser-local `localStorage` as its primary workspace store. It is not connected to shared CRUD.
 
-- Supported platform values: `Instagram`, `TikTok`, `YouTube`, `Multicanal`.
-- Title required, maximum 120 characters.
-- Caption limits enforced locally: 2,200 characters except YouTube (5,000); confirm current official constraints before any publisher is enabled.
-- Asset URLs must use HTTPS when non-empty.
-- POST accepts only `draft`; it cannot approve, schedule or publish.
-- Duplicate POST with an existing `idempotency_key` returns the existing record unchanged. This protects sequential retries, but the lookup-then-insert sequence is not atomic; concurrent duplicate requests may race.
-- DELETE is a soft archive. No hard deletion occurs.
-- Approval/scheduling/publishing lifecycle operations are not exposed by this API.
+## Data and asset observations (2026-12-21)
 
-## Current shared data and Drive observations
+The latest filtered Data Table read returned **38 non-archived rows**:
+- YouTube: 14
+- Instagram: 12
+- TikTok: 12
+- All 38 are `draft`.
+- Zero have both `approved_by` and `approved_at`.
+- 18 rows are Metricool imports with existing media URLs and `auto_publish=true`; they remain drafts in the migration queue and must not be modified or picked up by the new publisher.
+- The newest SOCIAL HQ-generated YouTube drafts have no video asset attached. The daily generator has produced multiple similar YouTube drafts; editorial deduplication is still needed.
 
-- Latest Data Table query returned 33 non-archived rows.
-- The existing Drive assets search workflow executed successfully but returned zero files from the configured `05_ASSETS` folder. This verifies the query execution, not the presence of assets or end-to-end media delivery.
-- The public SOCIAL HQ frontend still uses `localStorage` for its primary workspace state. Its optional API panel is read-only and asks the user for a session-only key. Do not embed the API key in GitHub Pages or commit it.
+The configured Drive assets search returned zero files in its last recorded execution. End-to-end media delivery has not been proven.
 
-## Execution evidence (2026-12-21)
+## Authentication and security release blockers
 
-- n8n execution 1052: simulated webhook trigger carried `X-Api-Key: invalid-test-key`, then read rows. This is **not** an external authentication test.
-- n8n execution 1053: simulated webhook trigger had no headers, then read rows. This is **not** an external authentication test.
-- n8n execution 1054: Drive assets route completed; returned no file items.
-- These results must not be described as proof that unauthenticated HTTP requests bypass or pass the live Header Auth gate. An actual external HTTP request is still required.
+1. Verify the external production webhook rejects a request without credentials (401/403).
+2. Verify an authenticated request succeeds, using the existing credential without exposing its secret.
+3. Test browser CORS preflight separately; CORS is not authentication.
+4. Add atomic uniqueness for `idempotency_key` before claiming concurrency-safe retries.
+5. Provide a private server-side boundary before connecting the public GitHub Pages frontend to shared CRUD. Never embed the n8n key in the browser.
+6. Add auditable post approval, scheduling, failure, and retry transitions before enabling publishers.
+7. Test real Drive assets and safe media delivery.
 
-## Release blockers
-
-1. Verify the existing Header Auth credential's header name in n8n metadata/configuration without exposing its secret.
-2. Run an actual HTTP request against the production webhook without credentials and verify rejection; then run an authenticated request using the existing credential without disclosing it. The current available execution tools do not provide a secure external HTTP client for this test.
-3. Diagnose browser CORS preflight separately from authentication. CORS is not authentication.
-4. Add an atomic uniqueness guarantee for `idempotency_key` or a transactional insert primitive before claiming concurrency-safe retries.
-5. Replace the frontend's local-only primary store with authenticated shared persistence only after the HTTP/auth boundary is proven.
-6. Integrate and test Drive assets with real files, without exposing private media publicly.
-7. Add auditable approval/scheduling transitions and failure logs before enabling any publisher.
+The available n8n execution connector can inspect workflow runs but does not provide a secure external HTTP client for the authenticated/unauthenticated production test. Do not treat simulated webhook executions as that evidence.
 
 ## Platform integration constraints
 
-- Instagram: Meta's Instagram API with Instagram Login uses `instagram_business_basic` and `instagram_business_content_publishing` for the relevant publishing flow; a Facebook Page is not required for that API variant. Verify the account type, app product, permissions, media hosting and publishing limits before adapter activation. Official changelog: https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/.
-- TikTok: Direct Post requires the Content Posting API, user authorization with `video.publish`, creator-info retrieval and explicit consent. Un-audited clients are restricted to private visibility.
-- YouTube: use OAuth and `videos.insert`; its dedicated upload quota bucket must be available (Google currently documents a default 100 uploads/day and 100/minute per project). Check the actual project quota before testing; never assume a previous quota error has cleared. Google changed the unverified-project privacy restriction on 2 November 2026, so do not apply the older private-only rule to new uploads. References: https://developers.google.com/youtube/data/determine_quota_cost and https://developers.google.com/youtube/data/revision_history.
+- Instagram publishing needs the relevant Meta app product, account eligibility, permissions, media hosting and limits.
+- TikTok Direct Post needs Content Posting API eligibility, user authorization with `video.publish`, creator-info retrieval and explicit consent; unaudited clients have restricted visibility.
+- YouTube upload uses OAuth and `videos.insert`; verify the actual project's upload quota before testing.
 
-No live social publishing is enabled. Metricool and existing channels remain untouched until controlled multichannel acceptance tests pass and the CEO explicitly authorizes a changeover.
+No new live social publishing is enabled. Metricool and existing channel schedules remain untouched until controlled tests pass and the CEO explicitly authorizes a changeover.
