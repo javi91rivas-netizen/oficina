@@ -166,12 +166,12 @@ body.show-panels .hint,body.show-panels .legend,body.show-panels .footnote{displ
 <div class="controls"><button class="ctl" id="homeBtn">⌂ Vista inicial</button><button class="ctl" id="pauseBtn">Ⅱ Pausar</button><button class="ctl" id="meetingBtn" disabled title="No hay un calendario conectado">＋ Reunión (sin conectar)</button><button class="ctl" onclick="location.href='./social-hq/'">▦ SOCIAL HQ</button><button class="ctl" id="connectBtn">⛓ Conectar n8n</button></div>
 <section class="ceoDesk" id="ceoDesk" aria-live="polite">
  <div class="ceoDeskHead">
-  <div><div class="ceoDeskTitle">CENTRO DE DIRECCIÓN</div><div class="ceoDeskSub">Tareas · aprobaciones · bloqueos</div></div>
+  <div><div class="ceoDeskTitle">CENTRO DE DIRECCIÓN</div><div class="ceoDeskSub">Centro de notificaciones · validación del CEO</div></div>
   <span class="ceoLive" id="ceoDeskState">SINCRONIZANDO</span>
  </div>
  <div class="ceoMetrics">
-  <div class="ceoMetric"><b id="ceoTasksNum">—</b><span>Tareas abiertas</span></div>
-  <div class="ceoMetric"><b id="ceoApprovalsNum">—</b><span>Aprobaciones</span></div>
+  <div class="ceoMetric"><b id="ceoTasksNum">—</b><span>Pendientes CEO</span></div>
+  <div class="ceoMetric"><b id="ceoApprovalsNum">—</b><span>Por validar</span></div>
   <div class="ceoMetric"><b id="ceoIssuesNum">—</b><span>Riesgos y bloqueos</span></div>
   <div class="ceoMetric"><b id="ceoErrorsNum">—</b><span>Errores recientes</span></div>
  </div>
@@ -300,8 +300,8 @@ function renderCeoDashboard(data){
  const updated=data.generatedAt?new Date(data.generatedAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):timeNow();
  document.getElementById('ceoDeskState').textContent='ACTUALIZADO '+updated;
  ceoTaskList.replaceChildren();
- const items=Array.isArray(data.dashboardItems)?data.dashboardItems:[];
- if(!items.length){const empty=document.createElement('div');empty.className='ceoEmpty';empty.textContent='No hay tareas, aprobaciones ni bloqueos pendientes.';ceoTaskList.appendChild(empty);return;}
+ const items=(Array.isArray(data.dashboardItems)?data.dashboardItems:[]).filter(item=>item.approvalRequired===true&&!['DONE','CLOSED','RESOLVED'].includes(String(item.status||'OPEN').toUpperCase()));
+ if(!items.length){const empty=document.createElement('div');empty.className='ceoEmpty';empty.textContent='No tienes aprobaciones pendientes. El equipo puede seguir trabajando sin esperar.';ceoTaskList.appendChild(empty);return;}
  const categoryLabel={TAREA:'TAREA', 'APROBACIÓN CEO':'APROBACIÓN CEO',BLOQUEO:'BLOQUEO',RIESGO:'RIESGO'};
  for(const item of items){
   const card=document.createElement('article');card.className='ceoTask';
