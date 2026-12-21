@@ -11,7 +11,7 @@ Three.js se carga desde jsDelivr; el navegador necesita conexión a internet.
 
 ## SOCIAL HQ
 
-Panel editorial para Instagram, TikTok y YouTube: [abrir SOCIAL HQ](https://javi91rivas-netizen.github.io/oficina/social-hq/). El MVP permite crear borradores, calendario, cola y aprobaciones locales. Aún no conecta Drive ni publica en redes; las integraciones requieren OAuth y validación de cuotas. Véase [arquitectura y fases](social-hq/README.md).
+Panel editorial para Instagram, TikTok y YouTube: [abrir SOCIAL HQ](https://javi91rivas-netizen.github.io/oficina/social-hq/). La interfaz web mantiene sus borradores locales en el navegador. En paralelo, el workflow n8n `SOCIAL HQ Editorial API` ya ofrece una API compartida protegida para CRUD editorial, consulta de activos de Drive y revisión de briefs. La creación y actualización de posts sigue limitada a YouTube; la conexión de la interfaz al backend, la lectura real de activos de Drive y los adaptadores de publicación multicanal siguen pendientes. No se ha autorizado el cambio desde Metricool. Véase [arquitectura y fases](social-hq/README.md).
 
 ## Publicación
 
