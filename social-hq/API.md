@@ -10,7 +10,7 @@ Updated: 2026-12-21 03:26 UTC
 - Runtime: **published and active**; n8n reports all six webhook triggers activated and no activation errors.
 - All six webhook nodes reference the existing `Header Auth account` credential. Its secret and internal header-name configuration have not been read, changed or copied.
 - Workflow version: `7f63bd46-d798-4f38-a33e-fcc4bf14b898`.
-- A production-style HTTP authentication test has **not** been completed. n8n execution-tool runs labelled `webhook` are simulated/injected executions: they can carry arbitrary `headers` into the trigger node and do not prove the external HTTP authentication gate. Do not treat them as 401/200 auth evidence.
+- A production HTTP authentication test has **not** been completed. n8n execution-tool runs labelled `webhook` are simulated/injected executions: they can carry arbitrary `headers` into the trigger node and do not prove the external HTTP authentication gate. Do not treat them as 401/200 auth evidence.
 
 ## Live routes
 
