@@ -61,8 +61,8 @@ All six routes are currently live. Their existence does not mean the public fron
 
 ## Platform integration constraints
 
-- Instagram: use the official Meta Instagram publishing API, professional-account eligibility and least-privilege permissions; verify account and media requirements before adapter activation.
+- Instagram: Meta's Instagram API with Instagram Login uses `instagram_business_basic` and `instagram_business_content_publishing` for the relevant publishing flow; a Facebook Page is not required for that API variant. Verify the account type, app product, permissions, media hosting and publishing limits before adapter activation. Official changelog: https://developers.facebook.com/docs/instagram/platform/instagram-api/changelog/.
 - TikTok: Direct Post requires the Content Posting API, user authorization with `video.publish`, creator-info retrieval and explicit consent. Un-audited clients are restricted to private visibility.
-- YouTube: use OAuth and `videos.insert`; the dedicated upload quota must be available. Never assume the last observed quota error has cleared.
+- YouTube: use OAuth and `videos.insert`; its dedicated upload quota bucket must be available (Google currently documents a default 100 uploads/day and 100/minute per project). Check the actual project quota before testing; never assume a previous quota error has cleared. Google changed the unverified-project privacy restriction on 2 November 2026, so do not apply the older private-only rule to new uploads. References: https://developers.google.com/youtube/data/determine_quota_cost and https://developers.google.com/youtube/data/revision_history.
 
 No live social publishing is enabled. Metricool and existing channels remain untouched until controlled multichannel acceptance tests pass and the CEO explicitly authorizes a changeover.
