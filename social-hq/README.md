@@ -1,53 +1,54 @@
 # SOCIAL HQ — BECARIO MEDIA
 
-MVP 0.3: editorial interface plus an n8n Data Table API. This is not yet a Metricool replacement.
+MVP 0.3: interfaz editorial local más API compartida en n8n. Todavía no es un reemplazo aceptado de Metricool.
 
-## CEO decisions
+## Decisiones del CEO
 
-- Incremental budget: EUR 0.
-- Keep Metricool and existing social channels untouched until acceptance tests and a controlled publication test pass, followed by explicit CEO authorization.
-- Never publish or auto-approve content without explicit CEO approval.
-- Use only existing GitHub, n8n and Google Drive resources; no new paid tools or plan changes.
+- Presupuesto incremental: 0 €.
+- Mantener Metricool y los canales actuales intactos hasta superar las pruebas de aceptación y una prueba de publicación controlada; después se requiere autorización expresa del CEO para el cambio.
+- No publicar ni aprobar automáticamente contenido sin autorización expresa del CEO.
+- Reutilizar únicamente GitHub, n8n y Google Drive existentes; sin nuevas herramientas de pago ni cambios de plan.
 
-## Current implementation (runtime rechecked 2026-12-21)
+## Estado comprobado el 21-12-2026
 
-- Responsive dashboard, editorial calendar, content library view, queue and local approval workflow.
-- Frontend primary workspace state still uses browser-local `localStorage`; it is not connected to shared CRUD.
-- Shared n8n Data Table: `social_hq_posts`.
-- n8n workflow `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`) is published and active; all 8 webhook triggers report activated.
-- The API has 8 routes covering post CRUD, Drive asset listing, and editorial brief listing/review.
-- **Post creation and update currently validate YouTube only.** Instagram and TikTok rows exist in the table, but the post API is not yet a multi-platform API.
-- External HTTP authentication has not been independently tested. The existing Header Auth secret has not been read or changed; simulated webhook executions do not prove the external auth gate.
-- The latest filtered table read returned 38 non-archived rows: 14 YouTube, 12 Instagram, 12 TikTok. All 38 are drafts and none has both approval fields set.
-- 18 imported Metricool rows still carry existing media URLs and `auto_publish=true`; they remain drafts and must stay untouched.
-- The configured Drive assets search returned no files in its last recorded execution.
-- No new live social publishing is enabled.
+- La interfaz responsive incluye panel, calendario, biblioteca, cola y flujo de aprobación local. Su estado editorial propio continúa en `localStorage`; no consume todavía el CRUD compartido de n8n.
+- La workflow `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`) está publicada y activa. Los ocho webhooks aparecen activados.
+- La API compartida utiliza Header Auth y una Data Table común. Prueba externa real, ejecución n8n **1124**, 21-12-2026 13:12:53–13:12:57 UTC:
+  - GET sin credenciales: HTTP 403 (rechazo esperado).
+  - GET autenticado: HTTP 200.
+  - POST de un borrador temporal: HTTP 200.
+  - POST repetido con la misma clave de idempotencia y contenido distinto: HTTP 200, devolvió el registro original sin sobrescribirlo.
+  - PUT del borrador: HTTP 200.
+  - GET por ID: HTTP 200 y devolvió los valores actualizados.
+  - DELETE lógico: HTTP 200 y `archived=true`.
+  - El registro temporal de prueba quedó archivado; no se publicó contenido en redes durante esta prueba.
+- La misma ejecución confirmó que la credencial OAuth existente puede leer el canal de YouTube. No se muestran ni se modifican secretos.
+- La creación y actualización de posts del endpoint principal siguen limitadas a YouTube. Instagram y TikTok no están habilitados en el CRUD de posts.
+- Hay una ruta de solo lectura para listar activos de `SOCIAL HQ/05_ASSETS`, con credencial Google Drive ya asignada; falta probarla con un archivo real y comprobar el tratamiento seguro de sus URLs.
+- Las rutas de listado y revisión de briefs están presentes. La revisión de un brief no equivale a aprobar un post.
+- La idempotencia secuencial está probada; sigue pendiente la protección frente a dos POST concurrentes con la misma clave. La consulta seguida de inserción no garantiza atomicidad.
+- El workflow separado de YouTube Publisher continúa inactivo. Ninguna prueba de esta ejecución ha publicado contenido.
+- Metricool y los canales existentes no se han alterado.
 
-## API and data model
+## Modelo y límites
 
-See [SOCIAL HQ Editorial API contract and test record](API.md).
+La API crea y actualiza borradores de YouTube; no proporciona aún un ciclo completo y compartido de aprobación, programación y publicación para las tres plataformas. Los estados de aprobación que aparecen en la interfaz siguen siendo locales. La ruta de revisión de briefs solo cambia el estado del brief.
 
-The API creates drafts only; it does not implement post approval, scheduling, or publishing. The separate brief-review endpoint does not approve social posts. Sequential idempotency lookup works, but concurrent duplicate requests may race.
+## Seguridad y criterios de salida
 
-## Security and release gates
+- No incluir API keys, tokens OAuth ni secretos en GitHub Pages, HTML público ni almacenamiento del navegador.
+- Mantener OAuth y secretos en el lado servidor y aplicar scopes mínimos.
+- CORS no es autenticación; la prueba externa de autorización sí ha confirmado 403 sin clave y 200 con la credencial existente.
+- No activar publicación externa hasta verificar por separado permisos, cuotas, formatos, auditoría y recuperación de errores de cada plataforma.
+- No cambiar desde Metricool hasta superar las pruebas multicanal y recibir autorización expresa del CEO.
 
-- Never embed API keys, OAuth tokens or secrets in GitHub Pages or browser storage.
-- A real external unauthenticated 401/403 and authenticated success test remains outstanding.
-- CORS is not authentication; test browser preflight independently.
-- Keep OAuth token exchange server-side and use least-privilege scopes.
-- Keep publishing disabled until per-platform authorization, quotas, media formats and controlled tests are verified.
-- YouTube's separate controlled publisher is inactive, requires a fully approved QC-passed row and video asset, and is configured for an unlisted test upload.
+## Trabajo pendiente priorizado
 
-## Remaining acceptance work
+1. Añadir un límite de idempotencia atómico o restricción única que evite duplicados concurrentes.
+2. Conectar la interfaz pública al backend mediante una sesión segura de servidor; nunca entregar la clave Header Auth al navegador.
+3. Probar la ruta de Drive con un activo de prueba no sensible y resolver la entrega de medios sin URLs firmadas caducadas.
+4. Implementar transiciones compartidas y auditables para `draft`, `approved`, `scheduled`, `published` y `failed`, con aprobación humana explícita.
+5. Implementar adaptadores independientes para YouTube, Instagram y TikTok, cada uno condicionado a permisos y pruebas de su API oficial.
+6. Añadir logs, reintentos seguros, gestión de errores y métricas oficiales por plataforma.
+7. Ejecutar la aceptación multicanal. Solo entonces solicitar al CEO autorización para el cambio desde Metricool.
 
-1. Prove external HTTP authentication using the existing credential without disclosing or changing its secret.
-2. Provide a private server-side boundary before connecting the public frontend to shared persistence.
-3. Extend post API validation to Instagram and TikTok and add safe, auditable post approval/scheduling transitions.
-4. Harden idempotency against concurrent requests.
-5. Verify Drive with real test assets and safe media delivery.
-6. Finish YouTube video generation and a controlled unlisted upload test.
-7. Build and validate separate Instagram and TikTok publishing adapters against official APIs and existing permissions.
-8. Add operational error handling, retries, audit logs and official metrics.
-9. Run controlled multichannel acceptance tests; only then request CEO authorization before changing over from Metricool.
-
-Metricool remains intact and is still the publishing bridge.
