@@ -11,7 +11,7 @@ MVP 0.3: interfaz editorial local más API compartida en n8n. Todavía no es un 
 
 ## Estado comprobado el 21-12-2026
 
-- La interfaz responsive incluye panel, calendario, biblioteca, cola y flujo de aprobación local. Su estado editorial propio continúa en `localStorage`; no consume todavía el CRUD compartido de n8n.
+- La interfaz web mantiene sus borradores locales en el navegador (`localStorage`) y ofrece panel, calendario, biblioteca, cola y flujo de aprobación local. Todavía no consume el CRUD compartido de n8n.
 - La workflow `SOCIAL HQ Editorial API` (`DXHHUtEMbI2mPFwo`) está publicada y activa. Los ocho webhooks aparecen activados.
 - La API compartida utiliza Header Auth y una Data Table común. Prueba externa real, ejecución n8n **1124**, 21-12-2026 13:12:53–13:12:57 UTC:
   - GET sin credenciales: HTTP 403 (rechazo esperado).
