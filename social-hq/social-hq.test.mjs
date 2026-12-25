@@ -53,7 +53,7 @@ test('public frontend contains no social publishing endpoint or OAuth secret lit
 const api = await readFile(new URL('./API.md', import.meta.url), 'utf8');
 
 test('editorial API documentation covers every implemented CRUD route', () => {
-  for (const route of ['POST | \`/social-hq/posts\`', 'GET | \`/social-hq/posts\`', 'GET | \`/social-hq/posts/:post_id\`', 'PUT | \`/social-hq/posts/:post_id\`', 'DELETE | \`/social-hq/posts/:post_id\`']) {
+  for (const route of ['POST | `/social-hq/posts`', 'GET | `/social-hq/posts`', 'GET | `/social-hq/posts/:post_id`', 'PUT | `/social-hq/posts/:post_id`', 'DELETE | `/social-hq/posts/:post_id`']) {
     assert.ok(api.includes(route), 'Missing documented route: ' + route);
   }
 });
