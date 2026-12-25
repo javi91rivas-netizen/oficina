@@ -57,7 +57,7 @@ The configured Drive assets search returned zero files in its last recorded exec
 6. Add auditable post approval, scheduling, failure, and retry transitions before enabling publishers.
 7. Test real Drive assets and safe media delivery.
 
-The available n8n execution connector can inspect workflow runs but does not provide a secure external HTTP client for the authenticated/unauthenticated production test. Do not treat simulated webhook executions as that evidence.
+The available n8n execution connector can inspect workflow runs but does not provide a secure external HTTP client for the authenticated/unauthenticated production test. An external HTTP authentication test is still required. Do not treat simulated webhook executions as that evidence.
 
 ## Platform integration constraints
 
